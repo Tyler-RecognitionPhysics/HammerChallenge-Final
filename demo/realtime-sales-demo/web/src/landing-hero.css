@@ -377,16 +377,6 @@ body:has(.app-shell--landing) {
   }
 }
 
-/* Gloss sweep across hero emphasis (Agentic AI) — restrained motion. */
-@keyframes landing-title-mark-shine {
-  0%,
-  100% {
-    background-position: 112% 50%;
-  }
-  50% {
-    background-position: 88% 50%;
-  }
-}
 
 .hero-scene__ground {
   position: absolute;
@@ -561,12 +551,6 @@ body:has(.app-shell--landing) {
   justify-content: center;
   min-height: 38px;
   padding: 10px 20px;
-  font-family: var(--font-body);
-  font-size: 13px;
-  font-weight: 600;
-  letter-spacing: 0.02em;
-  text-transform: none;
-  color: var(--landing-ink);
   border-radius: 999px;
   border: 1px solid rgba(255, 255, 255, 0.62);
   background: rgba(255, 255, 255, 0.42);
@@ -739,63 +723,68 @@ footer.site-footer button.site-footer__link {
 }
 
 /* Glass voice stage: manual offset (matches browser-tuned layout; live session only) */
+.app-shell--landing .landing-hero.is-call-focus .hero-voice-card.is-live-session .hero-glass__live.voice-body--resolution {
+  position: absolute;
+  top: 42px;
+  left: 21px;
+}
+
 .app-shell--landing .landing-hero.is-call-focus .hero-voice-card.is-live-session .hero-glass__live.voice-body--resolution .call-stack {
   position: absolute;
-  left: -71px;
-  top: 142px;
+  left: -64px;
+  top: 128px;
   margin-top: 0;
 }
 
 /* Chat glass — flows under compact hero sub inside .landing-hero__interaction */
 .app-shell--landing .landing-hero:not(.is-call-focus) .landing-hero__interaction {
-  margin-top: clamp(24px, 4.5vh, 64px);
+  margin-top: clamp(16px, 3vh, 40px);
   align-self: stretch;
 }
 
 .app-shell--landing .landing-hero .landing-hero__interaction .hero-glass {
-  width: 100%;
+  width: min(720px, 100%);
+  max-width: 100%;
 }
 
 .app-shell--landing .landing-hero:not(.is-call-focus) .landing-hero__interaction .hero-glass {
   position: absolute;
-  left: 3px;
-  top: 506px;
+  left: 0;
+  right: 0;
+  margin-inline: auto;
+  top: 456px;
 }
 
 /* Call-focus: browser-tuned chat glass placement (absolute within hero) */
 .app-shell--landing .landing-hero.is-call-focus .landing-hero__interaction .hero-glass {
   position: absolute;
-  left: 12px;
+  left: 0;
+  right: 0;
+  margin-inline: auto;
   top: 560px;
 }
 
-/* Footer primary CTA — landing layout (browser-tuned) */
+/* Footer primary CTA — landing layout (browser-tuned Y; centered on hero X) */
 .app-shell--landing .landing-hero #footerPrimary {
   position: absolute;
+  left: 0;
+  right: 0;
+  margin-inline: auto;
+  width: fit-content;
 }
 
 .app-shell--landing .landing-hero:not(.is-call-focus) #footerPrimary {
-  left: 322px;
-  top: 338px;
+  top: 295px;
 }
 
 .app-shell--landing .landing-hero.is-call-focus #footerPrimary {
-  left: 331px;
-  top: 483px;
+  top: 431px;
 }
 
 /* ─── Hero copy collapse ──────────────────────────────────────────────────
    grid-template-rows: 1fr → 0fr collapses exactly the rendered height with
    a perfectly linear curve — no dead zone, no snap, no max-height jank.
    Opacity disappears fast (0.26s); space closes behind it (0.46s).       ─── */
-.hero-title-wrap {
-  display: grid;
-  grid-template-rows: 1fr;
-  overflow: visible;
-  width: 100%;
-  transition: grid-template-rows 0.46s cubic-bezier(0.65, 0, 0.35, 1);
-}
-
 .hero-sub-wrap {
   display: grid;
   grid-template-rows: 1fr;
@@ -808,13 +797,6 @@ footer.site-footer button.site-footer__link {
     margin-block 0.44s cubic-bezier(0.65, 0, 0.35, 1) 0.05s;
 }
 
-/* Inner elements must be allowed to shrink below their content height (grid 0fr).
-   Hero h1 uses overflow:visible so accent text (inline "For" + "Dealerships.") is never cropped. */
-.hero-title-wrap > .landing-hero__title {
-  min-height: 0;
-  overflow: visible;
-}
-
 .hero-sub-wrap > .landing-hero__sub {
   min-height: 0;
   overflow: hidden;
@@ -824,7 +806,7 @@ footer.site-footer button.site-footer__link {
 .app-shell--landing .landing-hero:not(.is-call-focus) .hero-sub-wrap > .landing-hero__sub {
   position: absolute;
   left: 182px;
-  top: 463px;
+  top: 420px;
 }
 
 /* Exit animation: sub can paint outside grid row while sliding up */
@@ -832,27 +814,26 @@ footer.site-footer button.site-footer__link {
   overflow: visible;
 }
 
-.landing-hero.is-call-focus .hero-title-wrap {
-  grid-template-rows: 0fr;
-}
-
 .landing-hero.is-call-focus .hero-sub-wrap {
   grid-template-rows: 0fr;
   margin-block: 0;
 }
 
-/* Title: strong slide-up + fade (ease-out exit — matches voice-demo reveal on live demo tap) */
+/* ─── Hero title — poster lead + instrument payoff (site main copy) ─── */
 .landing-hero__title {
   position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: clamp(0.22em, 2.2vw, 0.38em);
-  margin: 0;
-  padding-block: 0.02em;
-  font-family: var(--font-display);
-  text-wrap: balance;
+  z-index: 2;
+  display: grid;
+  justify-items: center;
+  gap: clamp(0.75rem, 2.2vw, 1rem);
+  width: 100%;
+  max-width: min(100%, 52rem);
+  margin: 0 auto;
+  padding-block: clamp(0.15rem, 0.6vh, 0.35rem);
+  text-align: center;
+  font-synthesis: none;
   -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
   transition:
     transform 0.34s cubic-bezier(0.19, 1, 0.22, 1),
     opacity 0.28s cubic-bezier(0.19, 1, 0.22, 1);
@@ -864,6 +845,139 @@ footer.site-footer button.site-footer__link {
   pointer-events: none;
 }
 
+.landing-hero__title-eyebrow {
+  position: absolute;
+  top: 16px;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55em;
+  padding: 0.58em 0.95em 0.58em 0.72em;
+  font-family: var(--font-body);
+  font-size: 0.6875rem;
+  font-weight: 700;
+  line-height: 1.35;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--landing-muted);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.42);
+  border: 1px solid rgba(255, 255, 255, 0.72);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.92),
+    0 2px 14px rgba(12, 20, 40, 0.05),
+    0 0 0 1px rgba(201, 30, 30, 0.04);
+  backdrop-filter: blur(10px) saturate(1.4);
+  -webkit-backdrop-filter: blur(10px) saturate(1.4);
+  animation: landing-hero-title-in 0.42s cubic-bezier(0.19, 1, 0.22, 1) both;
+}
+
+.landing-hero__title-eyebrow::before {
+  content: "";
+  flex-shrink: 0;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--landing-red);
+  box-shadow:
+    0 0 0 3px rgba(201, 30, 30, 0.12),
+    0 0 12px rgba(201, 30, 30, 0.4);
+}
+
+.landing-hero__title-statement {
+  position: absolute;
+  top: 104px;
+  display: grid;
+  gap: clamp(0.72rem, 2.35vw, 1.08rem);
+  justify-items: center;
+  width: fit-content;
+  max-width: 100%;
+  margin-inline: auto;
+  padding-block: 0.12rem 0.08rem;
+  font-kerning: normal;
+  font-feature-settings: "kern" 1, "liga" 1, "calt" 1;
+}
+
+.landing-hero__title-row {
+  display: block;
+  width: max-content;
+  max-width: 100%;
+  margin-inline: auto;
+  white-space: nowrap;
+  text-wrap: balance;
+}
+
+.landing-hero__title-chunk {
+  font-weight: inherit;
+  letter-spacing: inherit;
+}
+
+.landing-hero__title-punct {
+  font-weight: inherit;
+  opacity: 0.42;
+  margin-inline-start: 0.02em;
+}
+
+/* Line 1 — Outfit display, tight poster scale */
+.landing-hero__title-row--lead {
+  font-family: var(--font-display);
+  font-size: clamp(2.5rem, 6.1vw, 4rem);
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: -0.042em;
+  color: var(--landing-ink);
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.9);
+  animation: landing-hero-title-in 0.5s cubic-bezier(0.19, 1, 0.22, 1) 0.05s both;
+}
+
+/* Line 2 — Plus Jakarta, editorial italic (display + body pair) */
+.landing-hero__title-row--payoff {
+  font-family: var(--font-body);
+  font-size: clamp(1.5rem, 3.45vw, 2.25rem);
+  font-weight: 500;
+  font-style: italic;
+  line-height: 1.46;
+  letter-spacing: -0.014em;
+  color: rgba(12, 15, 20, 0.76);
+  animation: landing-hero-title-in 0.5s cubic-bezier(0.19, 1, 0.22, 1) 0.12s both;
+}
+
+.landing-hero__title-hot {
+  font-style: normal;
+  font-weight: 800;
+  letter-spacing: -0.024em;
+  color: var(--landing-red-vivid);
+}
+
+/* Red-only diffuse glow — no box pseudo (avoids cyan fringe on the scene grid) */
+.landing-hero__title-row--lead .landing-hero__title-hot {
+  font-family: var(--font-display);
+  font-size: 1.02em;
+  text-shadow:
+    0 0 18px rgba(201, 30, 30, 0.42),
+    0 0 42px rgba(201, 30, 30, 0.18);
+}
+
+.landing-hero__title-row--payoff .landing-hero__title-hot {
+  font-family: var(--font-body);
+  font-weight: 700;
+  font-style: italic;
+  color: var(--landing-red);
+  text-shadow:
+    0 0 14px rgba(201, 30, 30, 0.36),
+    0 0 32px rgba(201, 30, 30, 0.14);
+}
+
+@keyframes landing-hero-title-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .landing-main::before {
     transition: none;
@@ -873,7 +987,6 @@ footer.site-footer button.site-footer__link {
     transition: none;
   }
 
-  .hero-title-wrap,
   .hero-sub-wrap {
     transition: none;
   }
@@ -891,164 +1004,27 @@ footer.site-footer button.site-footer__link {
   .landing-main:has(.landing-hero.is-call-focus)::before {
     opacity: 1;
   }
-}
 
-.landing-hero__title-primary {
-  display: block;
-  width: 100%;
-  text-align: center;
-  overflow: visible;
-  padding-block: 0.06em;
-}
-
-/* Idle hero — browser-tuned headline placement (absolute vs .landing-hero__title-primary) */
-.app-shell--landing .landing-hero:not(.is-call-focus) .landing-hero__title-primary {
-  position: relative;
-  min-height: clamp(168px, 28vw, 240px);
-}
-
-.app-shell--landing .landing-hero:not(.is-call-focus) .landing-hero__title-line.landing-hero__title-line--headline {
-  position: absolute;
-  left: -6px;
-  top: 114px;
-  width: 100%;
-}
-
-.landing-hero__title-line {
-  display: block;
-  width: 100%;
-}
-
-.landing-hero__title-line--headline {
-  font-family: var(--font-display);
-  font-size: clamp(3.05rem, 7.2vw, 4.55rem);
-  font-weight: 800;
-  line-height: 1.22;
-  letter-spacing: -0.044em;
-  padding-block: 0.08em 0.2em;
-  padding-inline: clamp(0.02em, 1.5vw, 0.08em);
-  overflow: visible;
-  /* Glass-depth: bright at cap height, deepens toward baseline — like light on a glass panel */
-  background: linear-gradient(
-    178deg,
-    #0c0f14 0%,
-    rgba(12, 15, 20, 0.92) 48%,
-    rgba(12, 15, 20, 0.82) 100%
-  );
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  -webkit-text-fill-color: transparent;
-  filter: drop-shadow(0 2px 10px rgba(12, 15, 20, 0.07));
-}
-
-.landing-hero__title-lead {
-  font-weight: 800;
-  font-style: normal;
-  color: var(--landing-ink);
-  /* Parent row uses background-clip:text + transparent fill — reset so solid ink renders cleanly */
-  background: none;
-  background-clip: border-box;
-  -webkit-background-clip: border-box;
-  -webkit-text-fill-color: var(--landing-ink);
-}
-
-.landing-hero__title-mark {
-  display: inline-block;
-  overflow: visible;
-  position: relative;
-  isolation: isolate;
-  font-weight: 800;
-  font-style: italic;
-  letter-spacing: -0.026em;
-  padding: 0.1em 0.12em 0.16em;
-  margin: 0;
-  line-height: 1.38;
-  -webkit-box-decoration-break: clone;
-  box-decoration-break: clone;
-  color: transparent;
-  /* Stay in saturated reds/pinks — avoid near-white stops that vanish on the hero glow */
-  background-image: linear-gradient(
-    102deg,
-    var(--landing-red-dark) 0%,
-    #7a0e0e 12%,
-    var(--landing-red) 26%,
-    var(--landing-red-vivid) 40%,
-    #f05555 50%,
-    var(--landing-red-vivid) 60%,
-    var(--landing-red) 74%,
-    var(--landing-red-dark) 88%,
-    #5a0a0a 100%
-  );
-  background-size: 200% 100%;
-  background-position: 88% 50%;
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
-  filter: drop-shadow(0 1px 2px rgba(255, 255, 255, 0.35)) drop-shadow(0 2px 14px rgba(143, 16, 16, 0.22));
-  animation: landing-title-mark-shine 14s cubic-bezier(0.42, 0, 0.58, 1) infinite;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .landing-hero__title-mark {
+  .landing-hero__title-eyebrow,
+  .landing-hero__title-row--lead,
+  .landing-hero__title-row--payoff {
     animation: none;
-    color: var(--landing-red-vivid);
-    background: none;
-    -webkit-text-fill-color: unset;
-    filter: none;
-  }
-  .landing-hero__title-line--headline {
-    background: none;
-    color: var(--landing-ink);
-    -webkit-text-fill-color: unset;
-    filter: none;
-  }
-  .landing-hero__title-accent-mark {
-    background: none;
-    color: var(--landing-ink);
-    -webkit-text-fill-color: unset;
-    filter: none;
   }
 }
 
-.landing-hero__title-accent {
-  position: absolute;
-  left: -2px;
-  top: 236px;
-  display: block;
-  width: 100%;
-  text-align: center;
-  font-family: var(--font-display);
-  font-size: clamp(1.88rem, 4.55vw, 2.96rem);
-  font-weight: 800;
-  line-height: 1.14;
-  letter-spacing: -0.032em;
-  text-transform: none;
-  color: var(--landing-ink);
-}
+@media (max-width: 520px) {
+  .landing-hero__title-row {
+    white-space: normal;
+  }
 
-/* "For" + "Dealerships." — one centered line (lead + mark inline) */
-.landing-hero__title-accent-lead {
-  display: inline;
-  font-style: normal;
-  font-weight: 700;
-  color: rgba(12, 15, 20, 0.82);
-  letter-spacing: -0.018em;
-  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.55);
-}
+  .landing-hero__title {
+    padding-inline: 0.65rem;
+  }
 
-.landing-hero__title-accent-mark {
-  display: inline;
-  font-style: italic;
-  font-weight: 800;
-  letter-spacing: -0.038em;
-  white-space: nowrap;
-  color: var(--landing-ink);
-  background: none;
-  background-clip: border-box;
-  -webkit-background-clip: border-box;
-  -webkit-text-fill-color: var(--landing-ink);
-  filter: none;
+  .landing-hero__title-eyebrow {
+    letter-spacing: 0.14em;
+    padding-inline: 0.8em;
+  }
 }
 
 .landing-hero__sub {
@@ -1197,6 +1173,8 @@ footer.site-footer button.site-footer__link {
 
 .app-shell--landing .hero-voice-card.is-live-session.hero-glass__panel {
   overflow: visible;
+  width: min(760px, 94%);
+  margin-inline: auto;
 }
 
 .app-shell--landing .hero-voice-card.is-live-session .hero-glass__panel-inner {
@@ -1204,8 +1182,800 @@ footer.site-footer button.site-footer__link {
 }
 
 .app-shell--landing .hero-voice-card.is-live-session .hero-glass__live.voice-body--resolution {
-  gap: clamp(10px, 2vh, 14px);
-  padding: clamp(8px, 2vh, 14px) 0 clamp(12px, 2.5vh, 18px);
+  --voice-liquid-orb-size: min(18rem, 60vmin);
+  gap: 0;
+  padding: 0;
+  background: transparent !important;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: min(760px, 94%);
+  max-width: 100%;
+  margin-inline: auto;
+}
+
+/* Live call: no frosted card / gray panel behind the orb — only the circular button */
+.app-shell--landing .hero-voice-card.is-live-session.hero-glass__panel,
+.app-shell--landing .hero-voice-card.is-live-session .hero-glass__panel-inner,
+.app-shell--landing .hero-voice-card.is-live-session .hero-glass__live.voice-body--resolution,
+.app-shell--landing .hero-voice-card.is-live-session .call-row.voice-stage {
+  background: transparent !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  border: none !important;
+}
+
+.app-shell--landing .hero-voice-card.is-live-session.hero-glass__panel::before,
+.app-shell--landing .hero-voice-card.is-live-session.hero-glass__panel::after {
+  display: none !important;
+  content: none !important;
+}
+
+/* ─── Live voice: liquid glass orb (reactive aura clipped inside circle) ─── */
+.app-shell--landing .hero-voice-card.is-live-session .call-row.voice-stage--live {
+  --voice-liquid-orb-size: min(18rem, 60vmin);
+  min-height: calc(var(--voice-liquid-orb-size) + 2.85rem);
+  padding: 0;
+}
+
+.app-shell--landing .hero-voice-card.is-live-session .voice-liquid-orb {
+  --voice-orb-glass-blur: 32px;
+  --voice-orb-chamber-blur: 3px;
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  z-index: 1;
+  width: var(--voice-liquid-orb-size);
+  height: var(--voice-liquid-orb-size);
+  margin: calc(var(--voice-liquid-orb-size) / -2) 0 0 calc(var(--voice-liquid-orb-size) / -2);
+  border-radius: 50%;
+  pointer-events: none;
+  box-shadow:
+    0 22px 56px rgba(22, 26, 38, 0.11),
+    0 10px 28px rgba(160, 32, 32, 0.1);
+}
+
+/* Layer 0 — reactive aura (diffused so it reads as interior light, not on the surface) */
+.app-shell--landing .hero-voice-card.is-live-session .voice-liquid-orb__clip {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  display: grid;
+  place-items: center;
+  border-radius: inherit;
+  overflow: hidden;
+  transform: translateZ(0);
+  background:
+    radial-gradient(
+      circle at 50% 50%,
+      rgba(255, 210, 210, 0.17) 0%,
+      rgba(232, 72, 72, 0.11) 34%,
+      rgba(201, 30, 30, 0.07) 52%,
+      transparent 66%
+    ),
+    radial-gradient(
+      circle at 50% 50%,
+      rgba(42, 46, 58, 0.1) 0%,
+      rgba(30, 34, 46, 0.17) 52%,
+      rgba(22, 26, 36, 0.21) 100%
+    );
+  filter: saturate(1.15) brightness(1.03);
+  opacity: 1;
+}
+
+/* Dither + lock compositing — hides gradient posterization inside the orb */
+.app-shell--landing .hero-voice-card.is-live-session .voice-liquid-orb__clip::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 8;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0.16;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.15' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.72'/%3E%3C/svg%3E");
+  background-size: 120px 120px;
+}
+
+.app-shell--landing .hero-voice-card.is-live-session .voice-liquid-orb__clip > * {
+  grid-area: 1 / 1;
+}
+
+.app-shell--landing .hero-voice-card.is-live-session .voice-liquid-orb__clip .call-hero-zone {
+  display: none;
+}
+
+.app-shell--landing .hero-voice-card.is-live-session .voice-liquid-orb__clip .call-hero-zone.is-assistant-speaking {
+  translate: none;
+  transform-origin: 50% 50%;
+  transform: scale(calc(1 + var(--voice-amp, 0) * 0.02));
+  opacity: calc(0.54 + var(--voice-amp, 0) * 0.06);
+  animation: none;
+  transition:
+    opacity 0.55s ease-out,
+    transform 0.55s ease-out;
+}
+
+.app-shell--landing .hero-voice-card.is-live-session .voice-liquid-orb__clip .call-hero-zone.is-user-listening {
+  translate: none;
+  transform-origin: 50% 50%;
+  transform: scale(calc(1 + var(--voice-amp, 0) * 0.02));
+  opacity: calc(0.54 + var(--voice-amp, 0) * 0.06);
+  animation: none;
+  transition:
+    opacity 0.55s ease-out,
+    transform 0.55s ease-out;
+}
+
+.app-shell--landing .hero-voice-card.is-live-session .voice-liquid-orb__clip .voice-stage__mesh {
+  display: none;
+}
+
+.app-shell--landing .hero-voice-card.is-live-session .voice-liquid-orb__clip .voice-stage__visualizer {
+  position: relative;
+  left: auto;
+  top: auto;
+  width: 0;
+  height: 0;
+  margin: 0;
+  transform-origin: center center;
+  transform: translate(
+      calc(var(--voice-blob-x, 0) * 0.42%),
+      calc(var(--voice-blob-y, 0) * 0.42%)
+    )
+    rotate(calc(var(--voice-blob-r, 0) * 0.5deg))
+    scale(
+      calc(var(--volumeter-scale, 1) * (1 + var(--voice-blob-warp-x, 0) * 0.2)),
+      calc(var(--volumeter-scale, 1) * (1 - var(--voice-blob-warp-y, 0) * 0.18))
+    );
+}
+
+.app-shell--landing .hero-voice-card.is-live-session .voice-liquid-orb__clip .voice-stage__visualizer .voice-audio-visualizer__aura {
+  left: 50%;
+  top: 50%;
+  translate: -50% -50%;
+  animation: none;
+  transform-origin: center center;
+}
+
+/* Film grain over the aura glow (on top of core so it reads in the light). */
+.app-shell--landing .voice-audio-visualizer__grain {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  z-index: 5;
+  margin: 0;
+  translate: -50% -50%;
+  width: min(80vmin, 30rem);
+  height: min(80vmin, 30rem);
+  border-radius: 50%;
+  pointer-events: none;
+  opacity: 0.52;
+  mix-blend-mode: overlay;
+  filter: contrast(1.4);
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.95' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 64px 64px;
+  -webkit-mask-image: radial-gradient(circle at 50% 50%, #000 0%, #000 58%, transparent 88%);
+  mask-image: radial-gradient(circle at 50% 50%, #000 0%, #000 58%, transparent 88%);
+}
+
+.app-shell--landing .hero-voice-card.is-live-session .voice-liquid-orb__clip .voice-audio-visualizer__grain {
+  width: calc(var(--voice-liquid-orb-size) * 0.96);
+  height: calc(var(--voice-liquid-orb-size) * 0.96);
+  opacity: 0.48;
+  background-size: 56px 56px;
+  filter: contrast(1.45);
+}
+
+.app-shell--landing .hero-voice-card.is-live-session .voice-liquid-orb__clip .voice-audio-visualizer__core {
+  z-index: 3;
+  left: 50%;
+  top: 50%;
+  margin: 0;
+  translate: -50% -50%;
+  transform-origin: center center;
+  width: calc(var(--voice-liquid-orb-size) * 0.34);
+  height: calc(var(--voice-liquid-orb-size) * 0.34);
+  mix-blend-mode: normal;
+  border-radius: 62% 38% 58% 42% / 40% 60% 48% 52%;
+  background:
+    radial-gradient(
+      ellipse 100% 100% at 50% 50%,
+      rgba(255, 85, 85, 0.98) 0%,
+      rgba(255, 65, 65, 0.96) 10%,
+      rgba(248, 52, 52, 0.94) 22%,
+      rgba(232, 58, 58, 0.88) 36%,
+      rgba(210, 38, 38, 0.62) 48%,
+      rgba(170, 28, 28, 0.22) 54%,
+      transparent 60%
+    ),
+    radial-gradient(
+      ellipse 100% 100% at 50% 50%,
+      transparent 0%,
+      transparent 52%,
+      rgba(28, 6, 10, 0.52) 58%,
+      rgba(14, 3, 7, 0.68) 64%,
+      rgba(6, 1, 4, 0.48) 70%,
+      transparent 76%
+    );
+  background-size: 100% 100%;
+  background-position: 50% 50%;
+  filter: brightness(calc(1.06 + var(--voice-amp, 0) * 0.03))
+    saturate(calc(1.26 + var(--voice-amp, 0) * 0.04))
+    contrast(calc(1.04 + var(--voice-amp, 0) * 0.01));
+  transition: filter 0.55s ease-out;
+  box-shadow:
+    0 0 10px 3px rgba(255, 90, 90, 0.32),
+    0 0 18px 6px rgba(224, 48, 48, 0.22);
+  mix-blend-mode: normal;
+  will-change: border-radius, scale, filter, background-position;
+  animation:
+    voice-aura-core-breathe-orb 3.6s ease-in-out infinite,
+    voice-aura-core-morph-orb var(--voice-blob-morph-speed-b, 5.5s) ease-in-out infinite;
+}
+
+.app-shell--landing .hero-voice-card.is-live-session .voice-liquid-orb__clip .voice-audio-visualizer__aura::before,
+.app-shell--landing .hero-voice-card.is-live-session .voice-liquid-orb__clip .voice-audio-visualizer__aura::after {
+  left: 50%;
+  top: 50%;
+  margin: 0;
+  translate: -50% -50%;
+  transform-origin: center center;
+  mix-blend-mode: normal;
+  will-change: border-radius, transform, filter;
+}
+
+/* Black-light under-layer — UV ink ring, synced morph + wide clear center. */
+.app-shell--landing .hero-voice-card.is-live-session .voice-liquid-orb__clip .voice-audio-visualizer__aura::after {
+  display: block;
+  z-index: 0;
+  opacity: 0.66;
+  width: calc(var(--voice-liquid-orb-size) * 0.7);
+  height: calc(var(--voice-liquid-orb-size) * 0.7);
+  border-radius: 62% 38% 56% 44% / 42% 58% 50% 50%;
+  background: radial-gradient(
+    ellipse 100% 100% at 50% 50%,
+    transparent 0%,
+    transparent 48%,
+    rgba(36, 10, 58, 0.28) 54%,
+    rgba(24, 6, 14, 0.44) 58%,
+    rgba(12, 2, 8, 0.72) 64%,
+    rgba(6, 1, 4, 0.62) 68%,
+    rgba(14, 4, 32, 0.38) 72%,
+    transparent 78%
+  );
+  animation:
+    voice-aura-blob-morph-orb-a var(--voice-blob-morph-speed, 5.2s) ease-in-out infinite,
+    voice-aura-blob-morph-orb-b calc(var(--voice-blob-morph-speed, 5.2s) * 1.35) ease-in-out infinite,
+    voice-aura-ink-phase-orb 5.2s ease-in-out infinite,
+    voice-aura-glow-pulse-orb-black 3.6s ease-in-out infinite alternate;
+}
+
+/* Moving black ink wisps — orbit inside the red body (between ink ring and hot core). */
+.app-shell--landing .hero-voice-card.is-live-session .voice-liquid-orb__clip .voice-audio-visualizer__ink {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  z-index: 1;
+  width: 0;
+  height: 0;
+  margin: 0;
+  pointer-events: none;
+}
+
+.app-shell--landing .hero-voice-card.is-live-session .voice-liquid-orb__clip .voice-audio-visualizer__ink::before,
+.app-shell--landing .hero-voice-card.is-live-session .voice-liquid-orb__clip .voice-audio-visualizer__ink::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  margin: 0;
+  translate: -50% -50%;
+  transform-origin: center center;
+  pointer-events: none;
+  mix-blend-mode: multiply;
+  opacity: 0.5;
+  border-radius: 62% 38% 54% 46% / 44% 56% 50% 50%;
+  background: radial-gradient(
+    ellipse 68% 82% at 50% 50%,
+    rgba(22, 4, 9, 0.82) 0%,
+    rgba(14, 2, 6, 0.58) 38%,
+    rgba(8, 1, 4, 0.28) 58%,
+    transparent 72%
+  );
+  background-size: 140% 140%;
+  filter: blur(1.5px) contrast(1.08);
+  will-change: transform, border-radius, opacity, background-position;
+}
+
+.app-shell--landing .hero-voice-card.is-live-session .voice-liquid-orb__clip .voice-audio-visualizer__ink::before {
+  width: calc(var(--voice-liquid-orb-size) * 0.4);
+  height: calc(var(--voice-liquid-orb-size) * 0.34);
+  animation:
+    voice-aura-ink-wisp-a 7.2s ease-in-out infinite,
+    voice-aura-blob-morph-orb-b calc(var(--voice-blob-morph-speed-b, 5.5s) * 1.1) ease-in-out infinite,
+    voice-aura-ink-smear-drift 5.6s ease-in-out infinite;
+}
+
+.app-shell--landing .hero-voice-card.is-live-session .voice-liquid-orb__clip .voice-audio-visualizer__ink::after {
+  width: calc(var(--voice-liquid-orb-size) * 0.36);
+  height: calc(var(--voice-liquid-orb-size) * 0.4);
+  animation:
+    voice-aura-ink-wisp-b 8.6s ease-in-out infinite,
+    voice-aura-blob-morph-orb-a calc(var(--voice-blob-morph-speed, 5.2s) * 1.2) ease-in-out infinite reverse,
+    voice-aura-ink-smear-drift 6.4s ease-in-out infinite reverse;
+}
+
+.app-shell--landing .hero-voice-card.is-live-session .voice-liquid-orb__clip .voice-audio-visualizer__aura_speaking .voice-audio-visualizer__ink::before,
+.app-shell--landing .hero-voice-card.is-live-session .voice-liquid-orb__clip .voice-audio-visualizer__aura_speaking .voice-audio-visualizer__ink::after {
+  opacity: 0.56;
+}
+
+.app-shell--landing .hero-voice-card.is-live-session .voice-liquid-orb__clip .voice-audio-visualizer__aura_listening .voice-audio-visualizer__ink::before,
+.app-shell--landing .hero-voice-card.is-live-session .voice-liquid-orb__clip .voice-audio-visualizer__aura_listening .voice-audio-visualizer__ink::after {
+  opacity: 0.46;
+}
+
+.app-shell--landing .hero-voice-card.is-live-session .voice-liquid-orb__clip .voice-audio-visualizer__aura::before {
+  z-index: 1;
+  opacity: 1;
+  border-radius: 62% 38% 56% 44% / 42% 58% 50% 50%;
+  background-size: 100% 100%, 104% 104%;
+  background-position: 50% 50%, 50% 50%;
+  animation:
+    voice-aura-glow-pulse-orb 3.2s ease-in-out infinite alternate,
+    voice-aura-blob-morph-orb-a var(--voice-blob-morph-speed, 5.2s) ease-in-out infinite;
+}
+
+.app-shell--landing .hero-voice-card.is-live-session .voice-liquid-orb__clip .voice-audio-visualizer__aura_speaking::after {
+  width: calc(var(--voice-liquid-orb-size) * 0.78);
+  height: calc(var(--voice-liquid-orb-size) * 0.78);
+  opacity: 0.58;
+}
+
+.app-shell--landing .hero-voice-card.is-live-session .voice-liquid-orb__clip .voice-audio-visualizer__aura_listening::after {
+  width: calc(var(--voice-liquid-orb-size) * 0.8);
+  height: calc(var(--voice-liquid-orb-size) * 0.8);
+  opacity: 0.58;
+}
+
+.app-shell--landing .hero-voice-card.is-live-session .voice-liquid-orb__clip .voice-audio-visualizer__aura_speaking::before {
+  width: calc(var(--voice-liquid-orb-size) * 0.72);
+  height: calc(var(--voice-liquid-orb-size) * 0.72);
+  border-radius: 62% 38% 56% 44% / 42% 58% 50% 50%;
+  animation:
+    voice-aura-glow-pulse-orb 3.2s ease-in-out infinite alternate,
+    voice-aura-blob-morph-orb-a var(--voice-blob-morph-speed, 5.2s) ease-in-out infinite;
+  background:
+    radial-gradient(
+      ellipse 100% 100% at 50% 50%,
+      rgba(255, 90, 90, 0.97) 0%,
+      rgba(255, 70, 70, 0.95) 8%,
+      rgba(248, 55, 55, 0.93) 16%,
+      rgba(240, 48, 48, 0.9) 26%,
+      rgba(232, 58, 58, 0.84) 38%,
+      rgba(210, 36, 36, 0.58) 50%,
+      rgba(150, 24, 24, 0.18) 56%,
+      transparent 62%
+    ),
+    radial-gradient(
+      ellipse 100% 100% at 50% 50%,
+      transparent 0%,
+      transparent 42%,
+      rgba(34, 10, 54, 0.3) 48%,
+      rgba(30, 7, 11, 0.44) 50%,
+      rgba(16, 3, 7, 0.66) 54%,
+      rgba(8, 2, 5, 0.58) 58%,
+      rgba(12, 4, 28, 0.4) 62%,
+      transparent 74%
+    );
+  background-size: 100% 100%, 104% 104%;
+  background-position: 50% 50%, 50% 50%;
+  filter: brightness(calc(1.04 + var(--voice-amp, 0) * 0.03)) saturate(1.3)
+    contrast(calc(1.04 + var(--voice-amp, 0) * 0.01));
+  transition: filter 0.55s ease-out;
+}
+
+.app-shell--landing .hero-voice-card.is-live-session .voice-liquid-orb__clip .voice-audio-visualizer__aura_listening::before {
+  width: calc(var(--voice-liquid-orb-size) * 0.68);
+  height: calc(var(--voice-liquid-orb-size) * 0.68);
+  border-radius: 58% 42% 54% 46% / 46% 54% 52% 48%;
+  background:
+    radial-gradient(
+      ellipse 100% 100% at 50% 50%,
+      rgba(255, 88, 88, 0.96) 0%,
+      rgba(255, 68, 68, 0.94) 10%,
+      rgba(248, 54, 54, 0.91) 20%,
+      rgba(238, 50, 50, 0.87) 30%,
+      rgba(224, 48, 48, 0.8) 42%,
+      rgba(190, 32, 32, 0.48) 50%,
+      transparent 60%
+    ),
+    radial-gradient(
+      ellipse 100% 100% at 50% 50%,
+      transparent 0%,
+      transparent 40%,
+      rgba(30, 8, 50, 0.28) 46%,
+      rgba(28, 6, 10, 0.4) 48%,
+      rgba(14, 3, 7, 0.62) 52%,
+      rgba(8, 2, 5, 0.52) 56%,
+      rgba(10, 4, 26, 0.38) 60%,
+      transparent 70%
+    );
+  background-size: 100% 100%, 104% 104%;
+  background-position: 50% 50%, 50% 50%;
+  filter: brightness(calc(1.04 + var(--voice-amp, 0) * 0.03)) saturate(1.32)
+    contrast(calc(1.04 + var(--voice-amp, 0) * 0.01));
+  transition: filter 0.55s ease-out;
+  animation:
+    voice-aura-glow-pulse-orb 3.2s ease-in-out infinite alternate,
+    voice-aura-blob-morph-orb-a var(--voice-blob-morph-speed, 5.2s) ease-in-out infinite;
+}
+
+.app-shell--landing .hero-voice-card.is-live-session .voice-liquid-orb__clip .voice-stage__ambient-listen {
+  position: relative;
+  left: auto;
+  top: auto;
+  width: 58%;
+  height: 58%;
+  margin: 0;
+  border-radius: 50%;
+  transition: opacity 0.55s ease-out;
+}
+
+/* Layer 1 — frosted veil: blurs + milks the aura chamber (reads as “behind glass”) */
+.app-shell--landing .hero-voice-card.is-live-session .voice-liquid-orb__frost {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: inherit;
+  pointer-events: none;
+  background:
+    radial-gradient(
+      circle at 50% 50%,
+      rgba(255, 255, 255, 0.06) 0%,
+      rgba(255, 255, 255, 0.1) 22%,
+      rgba(240, 242, 248, 0.13) 40%,
+      rgba(255, 255, 255, 0.08) 100%
+    ),
+    linear-gradient(
+      160deg,
+      rgba(255, 255, 255, 0.35) 0%,
+      rgba(240, 242, 248, 0.19) 42%,
+      rgba(34, 38, 50, 0.07) 100%
+    );
+  backdrop-filter: blur(6px) saturate(1.25) brightness(1.08);
+  -webkit-backdrop-filter: blur(6px) saturate(1.25) brightness(1.08);
+}
+
+/* Layer 2 — specular lens (surface reflections only; aura stays in chamber) */
+.app-shell--landing .hero-voice-card.is-live-session .voice-liquid-orb__glass {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  border-radius: inherit;
+  pointer-events: none;
+  overflow: hidden;
+  background: transparent;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  border: none;
+  box-shadow: inset 0 2px 2px rgba(255, 255, 255, 0.35);
+}
+
+/* Specular highlight — upper-right hot spot */
+.app-shell--landing .hero-voice-card.is-live-session .voice-liquid-orb__glass::before {
+  content: "";
+  position: absolute;
+  inset: -10%;
+  border-radius: inherit;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 52% 40% at 76% 14%, rgba(255, 255, 255, 1) 0%, rgba(255, 255, 255, 0.45) 24%, transparent 56%),
+    radial-gradient(ellipse 64% 34% at 28% 8%, rgba(255, 255, 255, 0.5) 0%, transparent 58%),
+    radial-gradient(ellipse 28% 22% at 18% 72%, rgba(255, 255, 255, 0.18) 0%, transparent 70%);
+  opacity: 0.68;
+  mix-blend-mode: soft-light;
+  animation: voice-liquid-glass-shine 8s ease-in-out infinite;
+}
+
+/* Bottom iridescence only — conic sweep caused arc banding on the aura */
+.app-shell--landing .hero-voice-card.is-live-session .voice-liquid-orb__glass::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: linear-gradient(
+    180deg,
+    transparent 0%,
+    transparent 74%,
+    rgba(130, 195, 255, 0.12) 84%,
+    rgba(255, 225, 140, 0.14) 92%,
+    rgba(255, 130, 150, 0.1) 98%,
+    rgba(185, 155, 255, 0.08) 100%
+  );
+  opacity: 0.42;
+  mix-blend-mode: soft-light;
+  animation: none;
+}
+
+/* Layer 3 — spherical depth on the lens surface */
+.app-shell--landing .hero-voice-card.is-live-session .voice-liquid-orb__shade {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  border-radius: inherit;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 50% 42%, rgba(255, 255, 255, 0.08) 0%, transparent 42%),
+    radial-gradient(
+      circle at 50% 50%,
+      transparent 0%,
+      transparent 60%,
+      rgba(36, 40, 52, 0.06) 82%,
+      rgba(160, 32, 32, 0.04) 90%,
+      rgba(24, 28, 38, 0.11) 100%
+    );
+  box-shadow:
+    inset 0 0 36px 10px rgba(255, 255, 255, 0.06),
+    inset 0 0 24px 6px rgba(22, 26, 36, 0.055);
+}
+
+/* Layer 4 — micro-grain on the glass surface */
+.app-shell--landing .hero-voice-card.is-live-session .voice-liquid-orb__noise {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0.28;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.5'/%3E%3C/svg%3E");
+}
+
+/* Layer 5 — rim (no stroke; soft interior gloss only) */
+.app-shell--landing .hero-voice-card.is-live-session .voice-liquid-orb__rim {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  border-radius: inherit;
+  pointer-events: none;
+  box-shadow: none;
+}
+
+.app-shell--landing .hero-voice-card.is-live-session .call-row.voice-stage:not(.voice-stage--live) {
+  min-height: 0;
+  padding: 0;
+}
+
+.app-shell--landing .hero-voice-card.is-live-session .call-hero-zone {
+  display: block;
+  width: min(88vmin, 27rem);
+  height: min(88vmin, 27rem);
+  opacity: 0.55;
+  filter: blur(18px);
+  z-index: 0;
+  border-radius: 54% 46% 58% 42% / 48% 54% 50% 50%;
+  background:
+    radial-gradient(
+      circle at 50% 50%,
+      rgba(255, 220, 220, 0.35) 0%,
+      rgba(201, 30, 30, 0.22) 24%,
+      rgba(12, 15, 20, 0.14) 42%,
+      transparent 56%
+    ),
+    radial-gradient(
+      circle at 50% 50%,
+      transparent 38%,
+      rgba(18, 6, 36, 0.22) 46%,
+      rgba(8, 4, 20, 0.38) 52%,
+      transparent 60%
+    ),
+    radial-gradient(circle at 50% 42%, rgba(201, 30, 30, 0.12) 0%, transparent 50%),
+    radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.55) 0%, transparent 62%);
+  animation: voice-aura-hero-blob var(--voice-blob-morph-speed, 11s) ease-in-out infinite;
+  will-change: border-radius;
+}
+
+.app-shell--landing .hero-voice-card.is-live-session .call-row.voice-stage {
+  overflow: visible;
+  min-height: min(64vmin, 25rem);
+}
+
+.app-shell--landing .hero-voice-card.is-live-session .call-stack {
+  z-index: 2;
+}
+
+.app-shell--landing .hero-voice-card.is-live-session .call-stack--live {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Live caption — centered under the liquid glass orb */
+@keyframes orb-caption-in-stage {
+  from {
+    opacity: 0;
+    translate: -50% 8px;
+  }
+  to {
+    opacity: 1;
+    translate: -50% 0;
+  }
+}
+
+.app-shell--landing .hero-voice-card.is-live-session .btn-call-orb-caption--stage {
+  position: absolute;
+  left: 50%;
+  top: calc(50% + (var(--voice-liquid-orb-size, min(18rem, 60vmin)) / 2) + 1.35rem);
+  z-index: 3;
+  margin: 0;
+  padding: 0;
+  width: max-content;
+  max-width: min(20rem, 92vw);
+  translate: -50% 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 0.28rem;
+  pointer-events: none;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  animation: orb-caption-in-stage 0.5s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.app-shell--landing .hero-voice-card.is-live-session .btn-call-orb-caption--stage .btn-call-orb-caption__title {
+  display: block;
+  width: fit-content;
+  max-width: 100%;
+  margin-inline: auto;
+  text-align: center;
+}
+
+.app-shell--landing .hero-voice-card.is-live-session .call-row.voice-stage--live {
+  position: relative;
+}
+
+.app-shell--landing .hero-voice-card.is-live-session .voice-stage--live .voice-stage__ambient-listen {
+  opacity: 0;
+}
+
+/* Stream-style stage visualizer — large blurred auras behind the orb (Hammer palette) */
+.app-shell--landing .hero-voice-card.is-live-session .voice-stage__visualizer {
+  --voice-blob-x: 0;
+  --voice-blob-y: 0;
+  --voice-blob-r: 0;
+  --voice-blob-morph-speed: 7.5s;
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  z-index: 0;
+  width: 0;
+  height: 0;
+  margin: 0;
+  pointer-events: none;
+  transform: translate(
+      calc(var(--voice-blob-x, 0) * 1%),
+      calc(var(--voice-blob-y, 0) * 1%)
+    )
+    rotate(calc(var(--voice-blob-r, 0) * 1deg))
+    scale(
+      calc(var(--volumeter-scale, 1) * (1 + var(--voice-blob-warp-x, 0))),
+      calc(var(--volumeter-scale, 1) * (1 - var(--voice-blob-warp-y, 0) * 0.85))
+    )
+    skewX(calc(var(--voice-blob-skew, 0) * 1deg));
+  filter: brightness(var(--volumeter-brightness, 1));
+  transition: transform 0.55s ease-out, filter 0.55s ease-out;
+  will-change: transform, filter;
+}
+
+.app-shell--landing .hero-voice-card.is-live-session .voice-stage__visualizer .voice-audio-visualizer__aura {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 0;
+  height: 0;
+  z-index: 0;
+}
+
+/* Hot center — visible core like reference (tight gradient, light blur) */
+.app-shell--landing .voice-audio-visualizer__core {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  z-index: 2;
+  width: min(28vmin, 9.5rem);
+  height: min(28vmin, 9.5rem);
+  margin: calc(-0.5 * min(28vmin, 9.5rem)) 0 0 calc(-0.5 * min(28vmin, 9.5rem));
+  border-radius: 48% 52% 50% 50% / 52% 48% 54% 46%;
+  pointer-events: none;
+  mix-blend-mode: plus-lighter;
+  background: radial-gradient(
+    circle at 50% 50%,
+    rgba(255, 255, 255, 1) 0%,
+    rgba(255, 248, 248, 0.98) 5%,
+    rgba(255, 228, 228, 0.96) 10%,
+    rgba(255, 175, 175, 0.92) 20%,
+    rgba(255, 100, 100, 0.8) 36%,
+    rgba(224, 48, 48, 0.45) 52%,
+    transparent 68%
+  );
+  filter: blur(7px) brightness(calc(1.1 + var(--voice-amp, 0) * 0.04))
+    saturate(calc(1.08 + var(--voice-amp, 0) * 0.04));
+  box-shadow:
+    0 0 12px 4px rgba(255, 200, 200, 0.34),
+    0 0 22px 7px rgba(224, 48, 48, 0.22),
+    0 0 28px 4px rgba(18, 6, 36, 0.2);
+  transition: filter 0.55s ease-out, transform 0.55s ease-out;
+  animation:
+    voice-aura-core-breathe 3.4s ease-in-out infinite,
+    voice-aura-core-morph var(--voice-blob-morph-speed, 4.5s) ease-in-out infinite;
+  will-change: filter, transform, border-radius;
+}
+
+.app-shell--landing .voice-audio-visualizer__aura_listening .voice-audio-visualizer__core {
+  background: radial-gradient(
+    circle at 50% 50%,
+    rgba(255, 255, 255, 1) 0%,
+    rgba(255, 248, 248, 0.97) 6%,
+    rgba(255, 218, 218, 0.94) 12%,
+    rgba(255, 155, 155, 0.88) 22%,
+    rgba(224, 48, 48, 0.72) 38%,
+    rgba(201, 30, 30, 0.4) 54%,
+    transparent 70%
+  );
+  box-shadow:
+    0 0 30px 10px rgba(255, 210, 210, 0.58),
+    0 0 62px 22px rgba(201, 30, 30, 0.34);
+}
+
+.app-shell--landing .hero-voice-card.is-live-session .voice-stage__visualizer .voice-audio-visualizer__aura::before,
+.app-shell--landing .hero-voice-card.is-live-session .voice-stage__visualizer .voice-audio-visualizer__aura::after {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  mix-blend-mode: plus-lighter;
+  background-size: 108% 108%;
+  border-radius: 58% 42% 55% 45% / 50% 48% 52% 50%;
+  transform: translate(
+      calc(var(--voice-blob-x, 0) * 0.85%),
+      calc(var(--voice-blob-y, 0) * 0.85%)
+    )
+    rotate(calc(var(--voice-blob-r, 0) * 0.55deg));
+  will-change: border-radius, filter, transform, opacity;
+}
+
+.app-shell--landing .hero-voice-card.is-live-session .voice-stage__visualizer .voice-audio-visualizer__aura {
+  animation: voice-aura-aura-drift calc(var(--voice-blob-morph-speed-b, 6s) * 1.6) ease-in-out infinite;
+}
+
+.app-shell--landing .hero-voice-card.is-live-session .voice-stage__visualizer .voice-audio-visualizer__aura::before {
+  animation:
+    voice-aura-glow-pulse 2.4s ease-in-out infinite alternate,
+    voice-aura-blob-morph-a var(--voice-blob-morph-speed, 4.5s) ease-in-out infinite,
+    voice-aura-red-phase 4.8s ease-in-out infinite;
+}
+
+.app-shell--landing .hero-voice-card.is-live-session .voice-stage__visualizer .voice-audio-visualizer__aura::after {
+  animation:
+    voice-aura-glow-pulse 2.8s ease-in-out infinite alternate,
+    voice-aura-blob-morph-b var(--voice-blob-morph-speed-b, 6s) ease-in-out infinite,
+    voice-aura-black-phase 4.8s ease-in-out infinite;
 }
 
 .hero-glass__input-row {
@@ -1946,31 +2716,1049 @@ footer.site-footer button.site-footer__link {
   top: 50%;
 }
 
+/* ─── Stream-style live audio aura (tutorial step 6) — Hammer palette ─── */
+.app-shell--landing .voice-stage {
+  position: relative;
+  isolation: isolate;
+}
+
+.app-shell--landing .voice-stage__ambient-listen {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: min(88vmin, 26rem);
+  height: min(88vmin, 26rem);
+  margin: calc(-0.5 * min(88vmin, 26rem)) 0 0 calc(-0.5 * min(88vmin, 26rem));
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0;
+  background:
+    radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.55) 0%, rgba(255, 240, 245, 0.2) 42%, transparent 68%),
+    radial-gradient(circle at 50% 50%, rgba(247, 64, 105, 0.14) 0%, transparent 62%);
+  filter: blur(18px);
+  transition: opacity 0.55s ease-out;
+  will-change: opacity;
+}
+
+.app-shell--landing .voice-audio-visualizer {
+  --volumeter-scale: 1;
+  --volumeter-brightness: 1;
+  --voice-amp: 0;
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  z-index: 0;
+  width: min(72vmin, 28rem);
+  height: min(72vmin, 28rem);
+  margin: calc(-0.5 * min(72vmin, 28rem)) 0 0 calc(-0.5 * min(72vmin, 28rem));
+  pointer-events: none;
+  transform: scale(var(--volumeter-scale));
+  filter: brightness(var(--volumeter-brightness));
+  transition:
+    transform 0.32s ease-out,
+    filter 0.32s ease-out;
+  will-change: transform, filter;
+}
+
+.app-shell--landing .voice-audio-visualizer.is-activity-speaking,
+.app-shell--landing .voice-audio-visualizer.is-activity-listening {
+  transition:
+    transform 0.55s ease-out,
+    filter 0.55s ease-out;
+}
+
+/* Live call orb — liquid glass + slight frost (Hammer red light inside). */
+.app-shell--landing .hero-glass__live .btn-call--voice-chamber {
+  position: relative;
+  display: block;
+  padding: 0;
+  overflow: hidden;
+  border-radius: 50%;
+  isolation: isolate;
+  color: transparent;
+  width: var(--call-size);
+  height: var(--call-size);
+  min-width: var(--call-size);
+  min-height: var(--call-size);
+  --volumeter-scale: 1;
+  --volumeter-brightness: 1;
+  --voice-amp: 0;
+  --voice-glass-blur: 10px;
+  background:
+    radial-gradient(circle at 50% 36%, rgba(32, 40, 58, 0.55) 0%, transparent 52%),
+    linear-gradient(168deg, #161a24 0%, #0c0f14 52%, #06080d 100%) !important;
+  backdrop-filter: blur(var(--voice-glass-blur)) saturate(1.35);
+  -webkit-backdrop-filter: blur(var(--voice-glass-blur)) saturate(1.35);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.28),
+    inset 0 -22px 48px rgba(201, 30, 30, 0.28),
+    0 0 0 1px rgba(201, 30, 30, 0.14),
+    0 16px 40px rgba(12, 15, 20, 0.32),
+    0 0 36px rgba(201, 30, 30, 0.22);
+  transform: none;
+  filter: none;
+  animation: none !important;
+  will-change: box-shadow, filter;
+}
+
+.app-shell--landing .hero-glass__live .btn-call-chamber {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.app-shell--landing .hero-glass__live .btn-call-chamber__clip {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  overflow: hidden;
+  z-index: 0;
+  background:
+    radial-gradient(
+      circle at 50% 62%,
+      rgba(201, 30, 30, 0.2) 0%,
+      rgba(224, 48, 48, 0.09) 42%,
+      transparent 68%
+    ),
+    radial-gradient(
+      circle at 50% 50%,
+      rgba(38, 42, 54, 0.09) 0%,
+      rgba(28, 32, 44, 0.14) 55%,
+      rgba(20, 24, 34, 0.19) 100%
+    );
+}
+
+.app-shell--landing .hero-glass__live .btn-call-chamber__glass {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  border-radius: inherit;
+  pointer-events: none;
+  overflow: hidden;
+  background: linear-gradient(
+    148deg,
+    rgba(255, 255, 255, 0.22) 0%,
+    rgba(240, 242, 248, 0.1) 36%,
+    rgba(34, 38, 50, 0.09) 58%,
+    rgba(201, 30, 30, 0.14) 100%
+  );
+  backdrop-filter: blur(6px) saturate(1.33) brightness(1.01);
+  -webkit-backdrop-filter: blur(6px) saturate(1.33) brightness(1.01);
+  border: none;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.42),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.12),
+    inset 0 -16px 32px rgba(201, 30, 30, 0.18);
+}
+
+/* Liquid specular + soft rim sweep */
+.app-shell--landing .hero-glass__live .btn-call-chamber__glass::before {
+  content: "";
+  position: absolute;
+  inset: -8%;
+  border-radius: inherit;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 72% 38% at 28% 6%, rgba(255, 255, 255, 0.82) 0%, transparent 58%),
+    radial-gradient(ellipse 50% 42% at 82% 92%, rgba(224, 48, 48, 0.28) 0%, transparent 62%);
+  opacity: 0.88;
+  mix-blend-mode: soft-light;
+  animation: voice-liquid-glass-shine 7.5s ease-in-out infinite;
+}
+
+.app-shell--landing .hero-glass__live .btn-call-chamber__glass::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: conic-gradient(
+    from 210deg at 50% 50%,
+    transparent 0deg,
+    rgba(255, 255, 255, 0.28) 24deg,
+    transparent 52deg,
+    rgba(224, 48, 48, 0.14) 130deg,
+    transparent 210deg,
+    rgba(255, 255, 255, 0.18) 300deg,
+    transparent 360deg
+  );
+  opacity: 0.45;
+  mix-blend-mode: overlay;
+  animation: voice-liquid-glass-sweep 14s linear infinite;
+}
+
+@keyframes voice-liquid-glass-shine {
+  0%,
+  100% {
+    opacity: 0.72;
+    transform: translate(-1.5%, -1%) scale(1);
+  }
+  50% {
+    opacity: 1;
+    transform: translate(1.5%, 1.5%) scale(1.03);
+  }
+}
+
+@keyframes voice-liquid-glass-sweep {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.app-shell--landing .hero-glass__live .btn-call--voice-chamber .voice-audio-visualizer {
+  position: absolute;
+  inset: 0;
+  left: 50%;
+  top: 50%;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  translate: -50% -50%;
+  transform: scale(var(--volumeter-scale));
+  filter: brightness(var(--volumeter-brightness));
+  transition:
+    transform 0.55s ease-out,
+    filter 0.55s ease-out;
+}
+
+.app-shell--landing .hero-glass__live .btn-call--voice-chamber .btn-call-chamber__ambient {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+}
+
+.app-shell--landing .hero-glass__live .btn-call--voice-chamber .btn-call-orb-aether {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: auto;
+  height: auto;
+  border-radius: inherit;
+  opacity: 0.72;
+  mix-blend-mode: screen;
+  animation: none;
+  background:
+    radial-gradient(ellipse 80% 34% at 50% 6%, rgba(255, 255, 255, 0.35) 0%, transparent 54%),
+    radial-gradient(ellipse 70% 58% at 50% 92%, rgba(224, 48, 48, 0.55) 0%, rgba(143, 16, 16, 0.2) 48%, transparent 68%),
+    radial-gradient(circle at 50% 48%, rgba(18, 24, 36, 0.5) 0%, rgba(8, 10, 16, 0.85) 62%, #06080d 100%);
+  box-shadow: inset 0 -28px 44px rgba(201, 30, 30, 0.35);
+}
+
+.app-shell--landing .hero-glass__live .btn-call--voice-chamber .btn-call-orb-aether::before,
+.app-shell--landing .hero-glass__live .btn-call--voice-chamber .btn-call-orb-aether::after {
+  display: none;
+}
+
+.app-shell--landing .hero-glass__live .btn-call-shell.is-live {
+  overflow: visible;
+}
+
+.app-shell--landing .voice-audio-visualizer__aura {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 0;
+  isolation: isolate;
+}
+
+.app-shell--landing .voice-audio-visualizer__aura::before,
+.app-shell--landing .voice-audio-visualizer__aura::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  border-radius: 58% 42% 55% 45% / 50% 48% 52% 50%;
+  mix-blend-mode: plus-lighter;
+  background-size: 108% 108%;
+  pointer-events: none;
+  transform: translate(
+      calc(var(--voice-blob-x, 0) * 0.85%),
+      calc(var(--voice-blob-y, 0) * 0.85%)
+    )
+    rotate(calc(var(--voice-blob-r, 0) * 0.55deg));
+  will-change: border-radius, filter, transform, opacity;
+  animation:
+    voice-aura-glow-pulse 2.2s ease-in-out infinite alternate,
+    voice-aura-blob-morph-a var(--voice-blob-morph-speed, 4.5s) ease-in-out infinite,
+    voice-aura-red-phase 4.8s ease-in-out infinite;
+}
+
+.app-shell--landing .voice-audio-visualizer__aura::after {
+  animation:
+    voice-aura-glow-pulse 2.9s ease-in-out infinite alternate,
+    voice-aura-blob-morph-b var(--voice-blob-morph-speed-b, 6s) ease-in-out infinite,
+    voice-aura-black-phase 4.8s ease-in-out infinite;
+}
+
+/* Speaking — hot center + red body; black-light in outer ring */
+.app-shell--landing .voice-audio-visualizer__aura_speaking::before {
+  width: min(66vmin, 25rem);
+  height: min(66vmin, 25rem);
+  margin: calc(-0.5 * min(66vmin, 25rem)) 0 0 calc(-0.5 * min(66vmin, 25rem));
+  z-index: 0;
+  background: radial-gradient(
+    circle at 50% 50%,
+    rgba(255, 255, 255, 0.98) 0%,
+    rgba(255, 245, 245, 0.96) 6%,
+    rgba(255, 235, 235, 0.95) 10%,
+    rgba(255, 165, 165, 0.92) 16%,
+    rgba(255, 80, 80, 0.85) 24%,
+    rgba(224, 48, 48, 0.78) 38%,
+    rgba(201, 30, 30, 0.52) 48%,
+    rgba(143, 16, 16, 0.22) 56%,
+    transparent 64%
+  );
+}
+
+.app-shell--landing .voice-audio-visualizer__aura_speaking::after {
+  width: min(42vmin, 15rem);
+  height: min(42vmin, 15rem);
+  margin: calc(-0.5 * min(42vmin, 15rem)) 0 0 calc(-0.5 * min(42vmin, 15rem));
+  z-index: 1;
+  background: radial-gradient(
+    circle at 50% 50%,
+    transparent 0%,
+    transparent 30%,
+    rgba(28, 8, 48, 0.24) 36%,
+    rgba(18, 4, 8, 0.32) 42%,
+    rgba(12, 15, 20, 0.48) 48%,
+    rgba(8, 10, 16, 0.76) 54%,
+    rgba(14, 6, 32, 0.42) 58%,
+    transparent 66%
+  );
+}
+
+/* Listening — same hot-core language */
+.app-shell--landing .voice-audio-visualizer__aura_listening::before {
+  width: min(64vmin, 24rem);
+  height: min(64vmin, 24rem);
+  margin: calc(-0.5 * min(64vmin, 24rem)) 0 0 calc(-0.5 * min(64vmin, 24rem));
+  z-index: 0;
+  background: radial-gradient(
+    circle at 50% 50%,
+    rgba(255, 255, 255, 0.96) 0%,
+    rgba(255, 248, 248, 0.95) 6%,
+    rgba(255, 240, 240, 0.94) 10%,
+    rgba(255, 175, 175, 0.9) 14%,
+    rgba(255, 100, 100, 0.82) 24%,
+    rgba(224, 48, 48, 0.75) 38%,
+    rgba(201, 30, 30, 0.48) 50%,
+    transparent 64%
+  );
+}
+
+.app-shell--landing .voice-audio-visualizer__aura_listening::after {
+  width: min(40vmin, 14rem);
+  height: min(40vmin, 14rem);
+  margin: calc(-0.5 * min(40vmin, 14rem)) 0 0 calc(-0.5 * min(40vmin, 14rem));
+  z-index: 1;
+  background: radial-gradient(
+    circle at 50% 50%,
+    transparent 0%,
+    transparent 28%,
+    rgba(26, 8, 44, 0.22) 34%,
+    rgba(20, 4, 8, 0.3) 40%,
+    rgba(12, 15, 20, 0.44) 46%,
+    rgba(8, 10, 16, 0.68) 52%,
+    rgba(12, 5, 28, 0.36) 56%,
+    transparent 64%
+  );
+}
+
+@keyframes voice-aura-core-breathe {
+  0%,
+  100% {
+    filter: blur(6px) brightness(1.08) saturate(1.08);
+  }
+  50% {
+    filter: blur(7px) brightness(1.1) saturate(1.1);
+  }
+}
+
+@keyframes voice-aura-core-morph {
+  0%,
+  100% {
+    border-radius: 62% 38% 58% 42% / 44% 56% 48% 52%;
+    transform: translate(
+        calc(var(--voice-blob-x, 0) * 0.35%),
+        calc(var(--voice-blob-y, 0) * 0.35%)
+      )
+      scale(1.06, 0.94);
+  }
+  20% {
+    border-radius: 40% 60% 52% 48% / 58% 42% 62% 38%;
+    transform: translate(
+        calc(var(--voice-blob-x, 0) * 0.45%),
+        calc(var(--voice-blob-y, 0) * -0.25%)
+      )
+      scale(0.92, 1.1);
+  }
+  45% {
+    border-radius: 54% 46% 36% 64% / 50% 50% 44% 56%;
+    transform: translate(
+        calc(var(--voice-blob-x, 0) * -0.3%),
+        calc(var(--voice-blob-y, 0) * 0.4%)
+      )
+      scale(1.12, 0.9);
+  }
+  70% {
+    border-radius: 48% 52% 64% 36% / 42% 58% 54% 46%;
+    transform: translate(
+        calc(var(--voice-blob-x, 0) * 0.2%),
+        calc(var(--voice-blob-y, 0) * 0.3%)
+      )
+      scale(0.96, 1.08);
+  }
+}
+
+@keyframes voice-aura-aura-drift {
+  0%,
+  100% {
+    transform: rotate(-4deg);
+  }
+  50% {
+    transform: rotate(4deg);
+  }
+}
+
+@keyframes voice-aura-aura-drift-subtle {
+  0%,
+  100% {
+    transform: rotate(-1deg);
+  }
+  50% {
+    transform: rotate(1deg);
+  }
+}
+
+@keyframes voice-aura-aura-drift-orb {
+  0%,
+  100% {
+    rotate: -5deg;
+    scale: 1;
+  }
+  33% {
+    rotate: 4deg;
+    scale: 1.03 0.97;
+  }
+  66% {
+    rotate: -3deg;
+    scale: 0.97 1.04;
+  }
+}
+
+@keyframes voice-aura-glow-pulse-orb {
+  from {
+    filter: brightness(1.02) saturate(1.26) contrast(1.03);
+  }
+  to {
+    filter: brightness(1.06) saturate(1.32) contrast(1.05);
+  }
+}
+
+@keyframes voice-aura-glow-pulse-orb-black {
+  from {
+    filter: blur(0px) contrast(1.08) brightness(0.9) saturate(1.12);
+  }
+  to {
+    filter: blur(1px) contrast(1.14) brightness(0.96) saturate(1.18);
+  }
+}
+
+@keyframes voice-aura-core-breathe-orb {
+  0%,
+  100% {
+    filter: brightness(1.06) saturate(1.22) contrast(1.04);
+  }
+  50% {
+    filter: brightness(1.08) saturate(1.26) contrast(1.05);
+  }
+}
+
+/* Hot core inside liquid orb — organic silhouette (not a fixed circle). */
+@keyframes voice-aura-core-morph-orb {
+  0%,
+  100% {
+    border-radius: 64% 36% 58% 42% / 38% 62% 48% 52%;
+    background-position: 50% 50%;
+    scale: 1.14 0.86;
+  }
+  16% {
+    border-radius: 36% 64% 48% 52% / 60% 40% 62% 38%;
+    background-position: 50% 50%;
+    scale: 0.86 1.16;
+  }
+  33% {
+    border-radius: 52% 48% 30% 70% / 46% 54% 68% 32%;
+    background-position: 50% 50%;
+    scale: 1.1 0.9;
+  }
+  50% {
+    border-radius: 42% 58% 66% 34% / 54% 46% 36% 64%;
+    background-position: 50% 50%;
+    scale: 0.9 1.12;
+  }
+  66% {
+    border-radius: 58% 42% 44% 56% / 32% 68% 54% 46%;
+    background-position: 50% 50%;
+    scale: 1.16 0.84;
+  }
+  83% {
+    border-radius: 32% 68% 54% 46% / 66% 34% 50% 50%;
+    background-position: 50% 50%;
+    scale: 0.88 1.14;
+  }
+}
+
+@keyframes voice-aura-glow-pulse {
+  from {
+    filter: brightness(0.88) blur(22px);
+  }
+  to {
+    filter: brightness(1) blur(26px);
+  }
+}
+
+/* Red layer brightens while black layer recedes — and vice versa. */
+@keyframes voice-aura-red-phase {
+  0%,
+  100% {
+    opacity: 0.78;
+  }
+  50% {
+    opacity: 0.42;
+  }
+}
+
+@keyframes voice-aura-black-phase {
+  0%,
+  100% {
+    opacity: 0.54;
+  }
+  50% {
+    opacity: 0.86;
+  }
+}
+
+/* Liquid orb — warm ink ring pulse (no red opacity dip = no gray behind center). */
+@keyframes voice-aura-ink-phase-orb {
+  0%,
+  100% {
+    opacity: 0.48;
+  }
+  50% {
+    opacity: 0.72;
+  }
+}
+
+/* Offset ink smears — drift inside the aura chamber. */
+@keyframes voice-aura-ink-wisp-a {
+  0%,
+  100% {
+    transform: translate(calc(-50% - 10%), calc(-50% - 6%)) rotate(-22deg) scale(1);
+    opacity: 0.38;
+  }
+  25% {
+    transform: translate(calc(-50% + 8%), calc(-50% - 12%)) rotate(18deg) scale(1.06);
+    opacity: 0.58;
+  }
+  50% {
+    transform: translate(calc(-50% + 12%), calc(-50% + 8%)) rotate(32deg) scale(0.94);
+    opacity: 0.5;
+  }
+  75% {
+    transform: translate(calc(-50% - 6%), calc(-50% + 10%)) rotate(-12deg) scale(1.04);
+    opacity: 0.62;
+  }
+}
+
+@keyframes voice-aura-ink-wisp-b {
+  0%,
+  100% {
+    transform: translate(calc(-50% + 9%), calc(-50% + 7%)) rotate(16deg) scale(0.96);
+    opacity: 0.42;
+  }
+  33% {
+    transform: translate(calc(-50% - 11%), calc(-50% + 5%)) rotate(-28deg) scale(1.08);
+    opacity: 0.6;
+  }
+  66% {
+    transform: translate(calc(-50% - 4%), calc(-50% - 11%)) rotate(8deg) scale(0.9);
+    opacity: 0.48;
+  }
+}
+
+@keyframes voice-aura-ink-smear-drift {
+  0%,
+  100% {
+    background-position: 42% 48%;
+  }
+  50% {
+    background-position: 58% 54%;
+  }
+}
+
+/* Orb aura morph — shape only; gradient stays centered (drift caused gray corners). */
+@keyframes voice-aura-blob-morph-orb-a {
+  0%,
+  100% {
+    border-radius: 68% 32% 62% 38% / 34% 66% 42% 58%;
+    background-position: 50% 50%;
+    transform: translate(
+        calc(var(--voice-blob-x, 0) * 0.38%),
+        calc(var(--voice-blob-y, 0) * 0.38%)
+      )
+      rotate(calc(var(--voice-blob-r, 0) * 0.42deg))
+      scale(1.08, 0.9);
+  }
+  12.5% {
+    border-radius: 34% 66% 46% 54% / 64% 36% 58% 42%;
+    background-position: 50% 50%;
+    transform: translate(
+        calc(var(--voice-blob-x, 0) * 0.48%),
+        calc(var(--voice-blob-y, 0) * 0.22%)
+      )
+      rotate(calc(var(--voice-blob-r, 0) * 0.42deg + 9deg))
+      scale(0.9, 1.1);
+  }
+  25% {
+    border-radius: 48% 52% 26% 74% / 50% 50% 68% 32%;
+    background-position: 50% 50%;
+    transform: translate(
+        calc(var(--voice-blob-x, 0) * 0.32%),
+        calc(var(--voice-blob-y, 0) * 0.52%)
+      )
+      rotate(calc(var(--voice-blob-r, 0) * 0.42deg - 7deg))
+      scale(1.1, 0.88);
+  }
+  37.5% {
+    border-radius: 30% 70% 56% 44% / 56% 44% 30% 70%;
+    background-position: 50% 50%;
+    transform: translate(
+        calc(var(--voice-blob-x, 0) * 0.54%),
+        calc(var(--voice-blob-y, 0) * 0.36%)
+      )
+      rotate(calc(var(--voice-blob-r, 0) * 0.42deg + 12deg))
+      scale(0.88, 1.14);
+  }
+  50% {
+    border-radius: 62% 38% 40% 60% / 40% 60% 72% 28%;
+    background-position: 50% 50%;
+    transform: translate(
+        calc(var(--voice-blob-x, 0) * 0.28%),
+        calc(var(--voice-blob-y, 0) * 0.48%)
+      )
+      rotate(calc(var(--voice-blob-r, 0) * 0.42deg))
+      scale(1.1, 0.88);
+  }
+  62.5% {
+    border-radius: 40% 60% 74% 26% / 60% 40% 46% 54%;
+    background-position: 50% 50%;
+    transform: translate(
+        calc(var(--voice-blob-x, 0) * 0.44%),
+        calc(var(--voice-blob-y, 0) * 0.3%)
+      )
+      rotate(calc(var(--voice-blob-r, 0) * 0.42deg - 11deg))
+      scale(0.92, 1.08);
+  }
+  75% {
+    border-radius: 56% 44% 34% 66% / 30% 70% 52% 48%;
+    background-position: 50% 50%;
+    transform: translate(
+        calc(var(--voice-blob-x, 0) * 0.36%),
+        calc(var(--voice-blob-y, 0) * 0.56%)
+      )
+      rotate(calc(var(--voice-blob-r, 0) * 0.42deg + 6deg))
+      scale(1.12, 0.86);
+  }
+  87.5% {
+    border-radius: 28% 72% 52% 48% / 68% 32% 44% 56%;
+    background-position: 50% 50%;
+    transform: translate(
+        calc(var(--voice-blob-x, 0) * 0.5%),
+        calc(var(--voice-blob-y, 0) * 0.24%)
+      )
+      rotate(calc(var(--voice-blob-r, 0) * 0.42deg - 13deg))
+      scale(0.9, 1.1);
+  }
+}
+
+/* Black-light ring — offset phase from red body for liquid orb. */
+@keyframes voice-aura-blob-morph-orb-b {
+  0%,
+  100% {
+    border-radius: 46% 54% 34% 66% / 56% 44% 50% 50%;
+    background-position: 52% 48%;
+    transform: translate(
+        calc(var(--voice-blob-x, 0) * 0.34%),
+        calc(var(--voice-blob-y, 0) * 0.34%)
+      )
+      rotate(calc(var(--voice-blob-r, 0) * -0.38deg))
+      scale(0.9, 1.14);
+  }
+  20% {
+    border-radius: 64% 36% 54% 46% / 38% 62% 36% 64%;
+    background-position: 64% 36%;
+    transform: translate(
+        calc(var(--voice-blob-x, 0) * 0.46%),
+        calc(var(--voice-blob-y, 0) * 0.26%)
+      )
+      rotate(calc(var(--voice-blob-r, 0) * -0.38deg + 11deg))
+      scale(1.14, 0.86);
+  }
+  40% {
+    border-radius: 34% 66% 68% 32% / 50% 50% 62% 38%;
+    background-position: 34% 62%;
+    transform: translate(
+        calc(var(--voice-blob-x, 0) * 0.28%),
+        calc(var(--voice-blob-y, 0) * 0.5%)
+      )
+      rotate(calc(var(--voice-blob-r, 0) * -0.38deg - 9deg))
+      scale(0.86, 1.16);
+  }
+  60% {
+    border-radius: 54% 46% 40% 60% / 32% 68% 48% 52%;
+    background-position: 56% 30%;
+    transform: translate(
+        calc(var(--voice-blob-x, 0) * 0.5%),
+        calc(var(--voice-blob-y, 0) * 0.32%)
+      )
+      rotate(calc(var(--voice-blob-r, 0) * -0.38deg + 14deg))
+      scale(1.12, 0.88);
+  }
+  80% {
+    border-radius: 38% 62% 30% 70% / 62% 38% 54% 46%;
+    background-position: 42% 56%;
+    transform: translate(
+        calc(var(--voice-blob-x, 0) * 0.38%),
+        calc(var(--voice-blob-y, 0) * 0.44%)
+      )
+      rotate(calc(var(--voice-blob-r, 0) * -0.38deg - 12deg))
+      scale(0.92, 1.1);
+  }
+}
+
+/* Organic silhouette — wide border-radius swings + squash in transform. */
+@keyframes voice-aura-blob-morph-a {
+  0%,
+  100% {
+    border-radius: 70% 30% 68% 32% / 36% 64% 38% 62%;
+    background-position: 42% 48%;
+    transform: translate(
+        calc(var(--voice-blob-x, 0) * 0.85%),
+        calc(var(--voice-blob-y, 0) * 0.85%)
+      )
+      rotate(calc(var(--voice-blob-r, 0) * 0.55deg))
+      scale(1.14, 0.86);
+  }
+  12.5% {
+    border-radius: 38% 62% 44% 56% / 62% 38% 58% 42%;
+    background-position: 58% 32%;
+    transform: translate(
+        calc(var(--voice-blob-x, 0) * 1%),
+        calc(var(--voice-blob-y, 0) * 0.5%)
+      )
+      rotate(calc(var(--voice-blob-r, 0) * 0.55deg + 8deg))
+      scale(0.88, 1.16);
+  }
+  25% {
+    border-radius: 52% 48% 28% 72% / 48% 52% 66% 34%;
+    background-position: 34% 62%;
+    transform: translate(
+        calc(var(--voice-blob-x, 0) * 0.6%),
+        calc(var(--voice-blob-y, 0) * 1.1%)
+      )
+      rotate(calc(var(--voice-blob-r, 0) * 0.55deg - 6deg))
+      scale(1.08, 0.9);
+  }
+  37.5% {
+    border-radius: 34% 66% 58% 42% / 54% 46% 32% 68%;
+    background-position: 62% 54%;
+    transform: translate(
+        calc(var(--voice-blob-x, 0) * 1.15%),
+        calc(var(--voice-blob-y, 0) * 0.65%)
+      )
+      rotate(calc(var(--voice-blob-r, 0) * 0.55deg + 12deg))
+      scale(0.92, 1.12);
+  }
+  50% {
+    border-radius: 64% 36% 46% 54% / 42% 58% 70% 30%;
+    background-position: 28% 44%;
+    transform: translate(
+        calc(var(--voice-blob-x, 0) * 0.45%),
+        calc(var(--voice-blob-y, 0) * 0.95%)
+      )
+      rotate(calc(var(--voice-blob-r, 0) * 0.55deg))
+      scale(1.16, 0.84);
+  }
+  62.5% {
+    border-radius: 42% 58% 72% 28% / 58% 42% 44% 56%;
+    background-position: 52% 28%;
+    transform: translate(
+        calc(var(--voice-blob-x, 0) * 0.9%),
+        calc(var(--voice-blob-y, 0) * 0.4%)
+      )
+      rotate(calc(var(--voice-blob-r, 0) * 0.55deg - 10deg))
+      scale(0.9, 1.14);
+  }
+  75% {
+    border-radius: 58% 42% 36% 64% / 32% 68% 52% 48%;
+    background-position: 46% 58%;
+    transform: translate(
+        calc(var(--voice-blob-x, 0) * 0.7%),
+        calc(var(--voice-blob-y, 0) * 1.05%)
+      )
+      rotate(calc(var(--voice-blob-r, 0) * 0.55deg + 5deg))
+      scale(1.1, 0.88);
+  }
+  87.5% {
+    border-radius: 32% 68% 54% 46% / 66% 34% 48% 52%;
+    background-position: 38% 36%;
+    transform: translate(
+        calc(var(--voice-blob-x, 0) * 1.05%),
+        calc(var(--voice-blob-y, 0) * 0.55%)
+      )
+      rotate(calc(var(--voice-blob-r, 0) * 0.55deg - 14deg))
+      scale(0.86, 1.18);
+  }
+}
+
+@keyframes voice-aura-blob-morph-b {
+  0%,
+  100% {
+    border-radius: 48% 52% 32% 68% / 58% 42% 54% 46%;
+    background-position: 50% 50%;
+    transform: translate(
+        calc(var(--voice-blob-x, 0) * 0.85%),
+        calc(var(--voice-blob-y, 0) * 0.85%)
+      )
+      rotate(calc(var(--voice-blob-r, 0) * -0.7deg))
+      scale(0.9, 1.12);
+  }
+  20% {
+    border-radius: 66% 34% 56% 44% / 40% 60% 36% 64%;
+    background-position: 62% 38%;
+    transform: translate(
+        calc(var(--voice-blob-x, 0) * 0.55%),
+        calc(var(--voice-blob-y, 0) * 1%)
+      )
+      rotate(calc(var(--voice-blob-r, 0) * -0.7deg + 10deg))
+      scale(1.12, 0.88);
+  }
+  40% {
+    border-radius: 36% 64% 68% 32% / 52% 48% 62% 38%;
+    background-position: 36% 64%;
+    transform: translate(
+        calc(var(--voice-blob-x, 0) * 1.2%),
+        calc(var(--voice-blob-y, 0) * 0.45%)
+      )
+      rotate(calc(var(--voice-blob-r, 0) * -0.7deg - 8deg))
+      scale(0.84, 1.16);
+  }
+  60% {
+    border-radius: 56% 44% 42% 58% / 34% 66% 48% 52%;
+    background-position: 54% 52%;
+    transform: translate(
+        calc(var(--voice-blob-x, 0) * 0.75%),
+        calc(var(--voice-blob-y, 0) * 0.9%)
+      )
+      rotate(calc(var(--voice-blob-r, 0) * -0.7deg + 14deg))
+      scale(1.14, 0.86);
+  }
+  80% {
+    border-radius: 44% 56% 30% 70% / 60% 40% 56% 44%;
+    background-position: 44% 30%;
+    transform: translate(
+        calc(var(--voice-blob-x, 0) * 0.95%),
+        calc(var(--voice-blob-y, 0) * 0.35%)
+      )
+      rotate(calc(var(--voice-blob-r, 0) * -0.7deg - 12deg))
+      scale(0.88, 1.1);
+  }
+}
+
+@keyframes voice-aura-hero-blob {
+  0%,
+  100% {
+    border-radius: 62% 38% 66% 34% / 40% 60% 52% 48%;
+    transform: scale(1);
+  }
+  25% {
+    border-radius: 38% 62% 48% 52% / 58% 42% 36% 64%;
+    transform: scale(1.06, 0.94);
+  }
+  50% {
+    border-radius: 54% 46% 32% 68% / 48% 52% 64% 36%;
+    transform: scale(0.94, 1.08);
+  }
+  75% {
+    border-radius: 44% 56% 60% 40% / 52% 48% 42% 58%;
+    transform: scale(1.05, 0.96);
+  }
+}
+
+@keyframes voice-aura-pulse {
+  from {
+    transform: scale(0.99);
+    filter: brightness(0.88) blur(24px);
+  }
+  to {
+    transform: scale(1);
+    filter: brightness(1) blur(28px);
+  }
+}
+
+/* Contained auras — must follow global vmin rules; clipped by .btn-call-chamber__clip */
+.app-shell--landing .hero-glass__live .btn-call--voice-chamber .voice-audio-visualizer__aura::before,
+.app-shell--landing .hero-glass__live .btn-call--voice-chamber .voice-audio-visualizer__aura::after {
+  mix-blend-mode: normal;
+  animation: voice-aura-pulse-contained alternate ease-in-out infinite;
+}
+
+@keyframes voice-aura-pulse-contained {
+  from {
+    transform: scale(0.94);
+    opacity: 0.82;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+.app-shell--landing .hero-glass__live .btn-call--voice-chamber .voice-audio-visualizer__aura_speaking::before {
+  width: 100%;
+  height: 100%;
+  margin: -50% 0 0 -50%;
+  background: radial-gradient(
+    circle at 42% 44%,
+    rgba(224, 48, 48, 0.52) 0%,
+    rgba(201, 30, 30, 0.32) 38%,
+    rgba(143, 16, 16, 0.12) 58%,
+    transparent 72%
+  );
+}
+
+.app-shell--landing .hero-glass__live .btn-call--voice-chamber .voice-audio-visualizer__aura_speaking::after {
+  width: 72%;
+  height: 72%;
+  margin: -36% 0 0 -36%;
+  background: radial-gradient(
+    circle at 50% 50%,
+    rgba(255, 255, 255, 0.45) 0%,
+    rgba(255, 230, 235, 0.15) 50%,
+    transparent 70%
+  );
+}
+
+.app-shell--landing .hero-glass__live .btn-call--voice-chamber .voice-audio-visualizer__aura_listening::before {
+  width: 96%;
+  height: 96%;
+  margin: -48% 0 0 -48%;
+  background: radial-gradient(
+    circle at 48% 50%,
+    rgba(247, 89, 219, 0.38) 0%,
+    rgba(247, 64, 105, 0.48) 42%,
+    rgba(201, 30, 30, 0.18) 64%,
+    transparent 76%
+  );
+}
+
+.app-shell--landing .hero-glass__live .btn-call--voice-chamber .voice-audio-visualizer__aura_listening::after {
+  width: 68%;
+  height: 68%;
+  margin: -34% 0 0 -34%;
+  background: radial-gradient(
+    circle at 50% 50%,
+    rgba(255, 255, 255, 0.42) 0%,
+    rgba(255, 200, 210, 0.22) 52%,
+    transparent 72%
+  );
+}
+
+.app-shell--landing .hero-glass__live .call-hero-zone.is-assistant-speaking,
+.app-shell--landing .hero-voice-card.is-live-session .call-hero-zone.is-assistant-speaking {
+  animation: voice-aura-hero-blob var(--voice-blob-morph-speed, 11s) ease-in-out infinite;
+  opacity: calc(0.54 + var(--voice-amp, 0) * 0.05);
+  translate: -50% -50%;
+  transform: scale(calc(1 + var(--voice-amp, 0) * 0.02));
+  transition:
+    opacity 0.55s ease-out,
+    transform 0.55s ease-out;
+  background:
+    radial-gradient(ellipse at 50% 44%, rgba(201, 30, 30, 0.28) 0%, transparent 52%),
+    radial-gradient(ellipse at 50% 52%, rgba(20, 6, 40, 0.24) 0%, transparent 58%),
+    radial-gradient(ellipse at 50% 52%, rgba(12, 15, 20, 0.22) 0%, transparent 60%);
+}
+
+.app-shell--landing .hero-glass__live .call-hero-zone.is-user-listening,
+.app-shell--landing .hero-voice-card.is-live-session .call-hero-zone.is-user-listening {
+  background:
+    radial-gradient(ellipse at 50% 42%, rgba(224, 48, 48, 0.26) 0%, transparent 50%),
+    radial-gradient(ellipse at 50% 50%, rgba(16, 6, 32, 0.22) 0%, transparent 58%),
+    radial-gradient(ellipse at 50% 50%, rgba(8, 10, 16, 0.24) 0%, transparent 62%);
+  opacity: calc(0.6 + var(--voice-amp, 0) * 0.06);
+  transition: opacity 0.55s ease-out;
+}
+
+.app-shell--landing .hero-glass__live .btn-call-shell.is-live.is-user-listening .btn-call--voice-chamber .btn-call-chamber__glass {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.95),
+    inset 0 -14px 32px rgba(247, 64, 105, calc(0.1 + var(--voice-amp, 0) * 0.03));
+  transition: box-shadow 0.55s ease-out;
+  background: linear-gradient(
+    152deg,
+    rgba(255, 255, 255, 0.48) 0%,
+    rgba(255, 228, 236, 0.2) 44%,
+    rgba(255, 248, 248, 0.08) 100%
+  );
+}
+
+.app-shell--landing .hero-glass__live .btn-call-shell.is-live.is-assistant-speaking .btn-call--voice-chamber .btn-call-chamber__glass {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.95),
+    inset 0 -12px 30px rgba(201, 30, 30, calc(0.1 + var(--voice-amp, 0) * 0.03));
+  background: linear-gradient(
+    152deg,
+    rgba(255, 255, 255, 0.44) 0%,
+    rgba(255, 248, 248, 0.16) 42%,
+    rgba(201, 30, 30, 0.12) 100%
+  );
+}
+
 /* ─── Live voice orb — Hammer glass / precision instrument (landing only) ─── */
 .app-shell--landing .hero-glass__live .btn-call-shell.is-live::before,
 .app-shell--landing .hero-glass__live .btn-call-shell.is-live::after {
   display: none !important;
 }
 
+.app-shell--landing .hero-glass__live .btn-call-shell.is-live .btn-call-orbit {
+  display: none;
+}
+
 .app-shell--landing .hero-glass__live .btn-call-shell.is-live {
-  --call-size: clamp(6.75rem, min(24vw, 35vh), 10.25rem);
+  --call-size: clamp(8.5rem, min(30vw, 42vh), 13.25rem);
   --voice-amp: 0;
   position: relative;
   display: flex;
   align-items: center;
   justify-content: center;
-  width: var(--call-size);
-  height: var(--call-size);
-  min-width: var(--call-size);
-  min-height: var(--call-size);
-  /* Base glows + real-time amplitude halo — drops a hot red corona as Tyler speaks. */
-  filter:
-    drop-shadow(0 12px 28px rgba(201, 30, 30, calc(0.18 + var(--voice-amp) * 0.26)))
-    drop-shadow(0 4px 12px rgba(12, 20, 40, 0.08))
-    drop-shadow(0 0 calc(var(--voice-amp) * 54px) rgba(224, 48, 48, calc(var(--voice-amp) * 0.68)));
-  /* Subtle scale breath tied to voice amplitude — no CSS animation touches the shell's transform. */
-  transform: scale(calc(1 + var(--voice-amp) * 0.06));
-  will-change: transform, filter;
+  width: auto;
+  height: auto;
+  min-width: 0;
+  min-height: 0;
+  filter: none;
+  transform: none;
+  background: transparent;
 }
 
 .app-shell--landing .hero-glass__live .btn-call.end.is-live {
@@ -2002,6 +3790,24 @@ footer.site-footer button.site-footer__link {
     box-shadow 0.35s ease,
     filter 0.25s ease,
     border-radius 0.08s linear;
+}
+
+.app-shell--landing .hero-glass__live .btn-call.end.is-live.btn-call--voice-chamber,
+.app-shell--landing .hero-glass__live .voice-orb-live.btn-call--voice-chamber {
+  overflow: hidden;
+  color: transparent;
+  animation: none;
+  pointer-events: none;
+  cursor: default;
+}
+
+.app-shell--landing .hero-glass__live .btn-call--voice-chamber:hover:not(:disabled) {
+  transform: scale(1.03);
+  filter: brightness(1.04);
+}
+
+.app-shell--landing .hero-glass__live .btn-call--voice-chamber:active:not(:disabled) {
+  transform: scale(0.98);
 }
 
 .app-shell--landing .hero-glass__live .btn-call.end.is-live:focus-visible {
@@ -2208,7 +4014,7 @@ footer.site-footer button.site-footer__link {
 .app-shell--landing
   .hero-glass__live
   .btn-call-shell.is-live.is-assistant-speaking
-  .btn-call.end.is-live {
+  .btn-call.end.is-live:not(.btn-call--voice-chamber) {
   /* Halo phrase pulse + silhouette tied to assistant output level (--voice-amp on .btn-call-shell from WebRTC remote track). */
   animation: landing-live-orb-halo-speak 1.62s cubic-bezier(0.42, 0, 0.25, 1) infinite;
   border-radius:
@@ -2220,11 +4026,27 @@ footer.site-footer button.site-footer__link {
   will-change: box-shadow, border-radius;
 }
 
-.app-shell--landing .hero-glass__live .btn-call-shell.is-live.is-assistant-speaking .btn-call-orb-aether {
-  animation: landing-aether-speak-motion 2.1s cubic-bezier(0.42, 0, 0.2, 1) infinite;
-  /* Brightness/saturation scale with real-time amplitude — orb interior flares as Tyler speaks. */
-  filter: brightness(calc(1.02 + var(--voice-amp, 0) * 0.55)) saturate(calc(1.02 + var(--voice-amp, 0) * 0.44));
-  will-change: transform, filter;
+.app-shell--landing
+  .hero-glass__live
+  .btn-call-shell.is-live.is-assistant-speaking
+  .btn-call--voice-chamber
+  .btn-call-orb-aether {
+  filter: brightness(calc(1.03 + var(--voice-amp, 0) * 0.14)) saturate(calc(1.03 + var(--voice-amp, 0) * 0.1));
+  transition: filter 0.32s ease-out;
+}
+
+.app-shell--landing
+  .hero-glass__live
+  .btn-call-shell.is-live
+  .btn-call--voice-chamber
+  .btn-call-orb-aether {
+  inset: 0;
+  opacity: 0.42;
+  animation: none;
+  background:
+    radial-gradient(ellipse 85% 36% at 50% 4%, rgba(255, 255, 255, 0.55) 0%, transparent 52%),
+    radial-gradient(ellipse 75% 55% at 50% 88%, rgba(201, 30, 30, 0.42) 0%, transparent 62%);
+  box-shadow: none;
 }
 
 .app-shell--landing
@@ -2294,7 +4116,7 @@ footer.site-footer button.site-footer__link {
   position: relative;
   left: auto;
   top: auto;
-  margin-top: clamp(0.15rem, 0.55vh, 0.4rem);
+  margin-top: clamp(0.75rem, 1.6vh, 1.15rem);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -2308,7 +4130,8 @@ footer.site-footer button.site-footer__link {
   text-rendering: optimizeLegibility;
 }
 
-.app-shell--landing .hero-glass__live .btn-call-orb-caption__title {
+.app-shell--landing .hero-glass__live .btn-call-orb-caption__title,
+.app-shell--landing .hero-glass__live .btn-call-chamber__caption .btn-call-orb-caption__title {
   display: block;
   width: 100%;
   text-align: center;
@@ -2333,7 +4156,8 @@ footer.site-footer button.site-footer__link {
   color: transparent;
 }
 
-.app-shell--landing .hero-glass__live .btn-call-orb-caption__sub {
+.app-shell--landing .hero-glass__live .btn-call-orb-caption__sub,
+.app-shell--landing .hero-glass__live .btn-call-chamber__caption .btn-call-orb-caption__sub {
   display: block;
   width: 100%;
   max-width: 26ch;
@@ -2350,6 +4174,64 @@ footer.site-footer button.site-footer__link {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .app-shell--landing .hero-voice-card.is-live-session .voice-liquid-orb__glass::before,
+  .app-shell--landing .hero-voice-card.is-live-session .voice-liquid-orb__glass::after,
+  .app-shell--landing .hero-voice-card.is-live-session .voice-liquid-orb__clip .call-hero-zone {
+    animation: none !important;
+  }
+
+  .app-shell--landing .hero-voice-card.is-live-session .voice-liquid-orb__clip {
+    filter: blur(4px) saturate(1.12);
+  }
+
+  .app-shell--landing .hero-voice-card.is-live-session .voice-liquid-orb__clip .voice-audio-visualizer__aura::before {
+    animation:
+      voice-aura-glow-pulse-orb 2.8s ease-in-out infinite alternate,
+      voice-aura-blob-morph-orb-a var(--voice-blob-morph-speed, 5.2s) ease-in-out infinite !important;
+  }
+
+  .app-shell--landing .hero-voice-card.is-live-session .voice-liquid-orb__clip .voice-audio-visualizer__aura::after {
+    animation: none !important;
+    opacity: 0.5;
+  }
+
+  .app-shell--landing .hero-voice-card.is-live-session .voice-liquid-orb__clip .voice-audio-visualizer__ink::before,
+  .app-shell--landing .hero-voice-card.is-live-session .voice-liquid-orb__clip .voice-audio-visualizer__ink::after {
+    animation: none !important;
+    transform: translate(-50%, -50%);
+    opacity: 0.44;
+  }
+
+  .app-shell--landing .hero-voice-card.is-live-session .voice-liquid-orb__clip .voice-audio-visualizer__core {
+    animation: voice-aura-core-breathe-orb 3.6s ease-in-out infinite !important;
+    scale: 1;
+  }
+
+  .app-shell--landing .hero-voice-card.is-live-session .voice-liquid-orb__clip .voice-stage__visualizer .voice-audio-visualizer__aura {
+    animation: none !important;
+  }
+
+  .app-shell--landing .hero-voice-card.is-live-session .voice-stage__visualizer .voice-audio-visualizer__aura {
+    animation: none !important;
+  }
+
+  .app-shell--landing .voice-audio-visualizer__core {
+    animation: none !important;
+    filter: blur(8px) brightness(1.1) saturate(1.15);
+    transform: none;
+  }
+
+  .app-shell--landing .voice-audio-visualizer__aura::before,
+  .app-shell--landing .voice-audio-visualizer__aura::after {
+    animation: none !important;
+    filter: blur(22px);
+  }
+
+  .app-shell--landing .voice-audio-visualizer {
+    transform: none;
+    filter: none;
+  }
+
   .app-shell--landing .hero-glass__live .btn-call.end.is-live {
     animation: none;
     box-shadow:
@@ -2397,6 +4279,11 @@ footer.site-footer button.site-footer__link {
     .btn-call.end.is-live {
     animation: none;
     border-radius: 50%;
+  }
+
+  .app-shell--landing .hero-glass__live .btn-call-chamber__glass::before,
+  .app-shell--landing .hero-glass__live .btn-call-chamber__glass::after {
+    animation: none !important;
   }
 }
 

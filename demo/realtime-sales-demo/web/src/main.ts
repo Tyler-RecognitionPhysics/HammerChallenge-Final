@@ -10,6 +10,19 @@ import {
   RealtimeSession,
   tool,
 } from "@openai/agents/realtime";
+import {
+  startVoiceAudioVisualizer,
+  type VoiceVisualizerHandle,
+} from "./voice-audio-visualizer";
+import {
+  buildHammerKnowledgeHandoff,
+  buildHammerSignupHandoff,
+  buildMicroPitchGuidance,
+} from "./pen-challenge-close";
+import { buildPenChallengeInstructions } from "./pen-challenge-instructions";
+
+/** Hammer product demo vs "Sell Me This Pen" challenge — separate prompts and tools. */
+type VoiceScenario = "hammer" | "pen";
 
 type AgentMode =
   | "general"
@@ -19,18 +32,18 @@ type AgentMode =
   | "survey"
   | "custom";
 
-/** Built-in Realtime voice (gpt-realtime-2 session). Match the Platform playground preset exactly (`verse`, etc.). Override: `VITE_REALTIME_VOICE` in `.env`. */
+/** Built-in Realtime voice (gpt-realtime-2 session). OpenAI preset name (e.g. `ash`, `verse`). Override: `VITE_REALTIME_VOICE` in `.env`. */
 const REALTIME_VOICE: string =
   (import.meta as ImportMeta & { env: Record<string, string | undefined> }).env
-    .VITE_REALTIME_VOICE?.trim() || "verse";
+    .VITE_REALTIME_VOICE?.trim() || "ash";
 
-/** `audio.output.speed`. Default `1.1` is slightly tighter than natural pacing for a snappier demo feel. Override: `VITE_REALTIME_VOICE_SPEED` in `.env`. */
+/** `audio.output.speed`. Default `1` keeps TTS pacing steady (README parity with the Platform playground). Override: `VITE_REALTIME_VOICE_SPEED` in `.env`. */
 const REALTIME_VOICE_SPEED: number = (() => {
   const raw = (import.meta as ImportMeta & { env: Record<string, string | undefined> }).env
     .VITE_REALTIME_VOICE_SPEED?.trim();
-  if (!raw) return 1.1;
+  if (!raw) return 1;
   const n = Number.parseFloat(raw);
-  return Number.isFinite(n) && n >= 0.25 && n <= 2 ? n : 1.1;
+  return Number.isFinite(n) && n >= 0.25 && n <= 2 ? n : 1;
 })();
 
 function envTruthy(raw: string | undefined): boolean {
@@ -55,6 +68,8 @@ const SIGN_IN_URL: string =
 
 /** Minimal instructions for A/B vs BASE_INSTRUCTIONS (Platform playground–style neutral assistant). */
 const PLAYGROUND_PARITY_INSTRUCTIONS = `You are a helpful assistant named Tyler. Reply concisely in plain spoken English — short sentences, natural flow. Answer directly without meta-commentary or lists unless asked.
+
+Keep the **same calm speaking style on every turn** — one continuous voice on the call, not a different persona or energy level each reply.
 
 When the voice session first goes live, **you speak first** — one clean flowing phrase with no mid-sentence period or comma after "Hey." Say "Hey it's Tyler with Hammer — what's on your mind?" or "Tyler here with Hammer — go ahead and ask me anything." Keep it to one breath. Do not split it into two separate sentences. Do not wait in silence for them to talk first.
 
@@ -99,9 +114,9 @@ CRITICAL — sound like a human on a handset, not an AI narrating its own proces
 - Prefer one flowing sentence or two bridged with "and" / "so" — avoid strings of short fragments.
 - Do not add extra periods or commas that would create choppy pauses. Each comma = a pause; each period = a full stop. Structure every response so pauses land only where a real speaker would naturally breathe — not after every phrase.
 - The opening turn especially must be one clean breath. "Hey it's Tyler with Hammer — what's on your mind?" is correct. "Hey, it's Tyler with Hammer. What's on your mind?" is wrong — two pauses back-to-back before they've said a word.
-- Vary rhythm; stress meaningful words once.
+- **Same voice every turn:** you are one continuous speaker on this handset for the whole call. Keep **steady energy, pacing, and register** turn after turn — anchor to the tone of your opening line. Do **not** shift into a formal narrator, a chipper host, a slow drawl, a tense closer, or a different "character" on later turns; big prosody swings read as a different voice to the listener.
 - Relaxed handset energy; no customer-service cheer or virtual-assistant hellos.
-- Match their tempo: rushed → tighter clauses; casual → slightly longer phrases.
+- Light emphasis only: stress one or two meaningful words per sentence when it helps clarity — **without** changing your baseline cadence or jumping to a new speaking style.
 - Punch numbers aloud: "eight in ten text back," "live in under seventy-two business hours," "fifteen to twenty-five cars on the lot."
 
 ── VISITOR NAME (WEBSITE / LIVE DEMO) ──
@@ -395,6 +410,28 @@ async function readHttpErrorBody(res: Response): Promise<string> {
 }
 
 let selectedMode: AgentMode = "general";
+
+function initialVoiceScenario(): VoiceScenario {
+  try {
+    const raw = new URLSearchParams(window.location.search).get("scenario")?.trim().toLowerCase();
+    if (raw === "hammer") return "hammer";
+    if (raw === "pen" || raw === "challenge") return "pen";
+  } catch {
+    /* ignore */
+  }
+  // Primary landing CTA is "Take the Challenge" (#footerPrimary) — pen by default; orb/mic use Hammer.
+  return "pen";
+}
+
+let activeVoiceScenario: VoiceScenario = initialVoiceScenario();
+
+/** After pen victory or confirmed challenge skip: wiki + capture_lead are active. */
+let penHammerCloseActive = false;
+/** True when they skipped the pen challenge (vs. won it and moved to Hammer close). */
+let penChallengeSkipped = false;
+let penBuyerProduct = "";
+let voiceUiRefresh: (() => void) | null = null;
+
 let uiState: "idle" | "connecting" | "live" | "error" = "idle";
 let statusText = "";
 let errorDetail = "";
@@ -403,13 +440,10 @@ let session: RealtimeSession | null = null;
 let assistantSpeaking = false;
 /** Mic stream we pass into WebRTC so the same track can be metered for #footerPrimary waveform. */
 let voiceCaptureStream: MediaStream | null = null;
-let footerMicRaf: number | null = null;
 /** Real-time amplitude analyser wired to the WebRTC remote audio track (AI voice output). */
 let orbAudioCtx: AudioContext | null = null;
 let orbAnalyser: AnalyserNode | null = null;
-let orbAmplitudeData: Uint8Array | null = null;
-let orbAmplitudeSmooth = 0;
-let orbRaf: number | null = null;
+let voiceVisualizer: VoiceVisualizerHandle | null = null;
 let footerMicAudioCtx: AudioContext | null = null;
 let footerMicSource: MediaStreamAudioSourceNode | null = null;
 let footerMicAnalyser: AnalyserNode | null = null;
@@ -659,29 +693,115 @@ function copy(key: string, fallback: string): string {
   return v || fallback;
 }
 
-/** Hero headline: one line — upright lead + italic, red “Agentic AI” (editorial reference layout). */
-function heroTitlePrimaryHtml(key: string, fallback: string): string {
-  const raw = copy(key, fallback);
-  const match = raw.match(/agentic\s+ai/i);
-  if (!match || match.index === undefined) {
-    return `<span class="landing-hero__title-line landing-hero__title-line--headline">${escapeHtml(raw)}</span>`;
-  }
-  const start = match.index;
-  const phrase = match[0];
-  const before = raw.slice(0, start).trimEnd();
-  const after = raw.slice(start + phrase.length);
-  const leadHtml = before ? `<span class="landing-hero__title-lead">${escapeHtml(before)}</span> ` : "";
-  return `<span class="landing-hero__title-line landing-hero__title-line--headline">${leadHtml}<span class="landing-hero__title-mark">${escapeHtml(phrase)}</span>${escapeHtml(after)}</span>`;
+/** Wrap a phrase in a hero emphasis span (escaped). */
+function heroTitleEmphasis(raw: string, className: string): string {
+  return `<span class="${className}">${escapeHtml(raw)}</span>`;
 }
 
-/** Second line: first word upright, remainder italic (e.g. “For …”). */
+/** Highlight regex capture groups inside copy (pen challenge + dealership payoff). */
+function heroTitleWithMarks(
+  raw: string,
+  marks: { pattern: RegExp; className: string }[],
+): string {
+  type Segment = { start: number; end: number; className: string; text: string };
+  const segments: Segment[] = [];
+  for (const { pattern, className } of marks) {
+    const re = new RegExp(pattern.source, pattern.flags.includes("g") ? pattern.flags : `${pattern.flags}g`);
+    let m: RegExpExecArray | null;
+    while ((m = re.exec(raw)) !== null) {
+      const text = m[1] ?? m[0];
+      segments.push({ start: m.index, end: m.index + text.length, className, text });
+    }
+  }
+  segments.sort((a, b) => a.start - b.start || b.end - a.end);
+  const kept: Segment[] = [];
+  for (const seg of segments) {
+    if (kept.some((k) => seg.start < k.end && seg.end > k.start)) continue;
+    kept.push(seg);
+  }
+  kept.sort((a, b) => a.start - b.start);
+  let html = "";
+  let cursor = 0;
+  for (const seg of kept) {
+    html += escapeHtml(raw.slice(cursor, seg.start));
+    html += heroTitleEmphasis(seg.text, seg.className);
+    cursor = seg.end;
+  }
+  html += escapeHtml(raw.slice(cursor));
+  return html;
+}
+
+const HERO_TITLE_HOT = "landing-hero__title-hot";
+const NBSP = "\u00a0";
+
+/** Keep “a pen” / “a car” on one line when the row wraps. */
+function heroTitleBindArticleNoun(html: string, articleNounPattern: RegExp): string {
+  return html.replace(articleNounPattern, (_, article, noun) => `${article}${NBSP}${noun}`);
+}
+
+/** Hero headline row — Outfit display; “pen” + trailing comma formatted. */
+function heroTitlePrimaryHtml(key: string, fallback: string): string {
+  const raw = copy(key, fallback);
+  const agentic = raw.match(/agentic\s+ai/i);
+  if (agentic && agentic.index !== undefined) {
+    const start = agentic.index;
+    const phrase = agentic[0];
+    const before = raw.slice(0, start).trimEnd();
+    const after = raw.slice(start + phrase.length);
+    const leadHtml = before ? `${escapeHtml(before)} ` : "";
+    return `<span class="landing-hero__title-row landing-hero__title-row--lead">${leadHtml}${heroTitleEmphasis(phrase, HERO_TITLE_HOT)}${escapeHtml(after)}</span>`;
+  }
+
+  const penTail = raw.match(/^(.+?)\b(pen)\b(\s*,?\s*)$/i);
+  if (penTail) {
+    const before = penTail[1].trimEnd();
+    const pen = penTail[2];
+    const tail = penTail[3] ?? "";
+    const comma = tail.includes(",")
+      ? `<span class="landing-hero__title-punct" aria-hidden="true">,</span>`
+      : escapeHtml(tail);
+    const leadBody = before
+      ? `<span class="landing-hero__title-chunk">${escapeHtml(before)}${NBSP}</span>`
+      : "";
+    return `<span class="landing-hero__title-row landing-hero__title-row--lead">${leadBody}${heroTitleEmphasis(pen, HERO_TITLE_HOT)}${comma}</span>`;
+  }
+
+  const inner = heroTitleBindArticleNoun(
+    heroTitleWithMarks(raw, [{ pattern: /\b(pen)\b/i, className: HERO_TITLE_HOT }]),
+    /\ba\s+(<span class="landing-hero__title-hot">pen<\/span>)/i,
+  );
+  return `<span class="landing-hero__title-row landing-hero__title-row--lead">${inner}</span>`;
+}
+
+/** Payoff row — Plus Jakarta; “car” + readable sentence rhythm. */
 function heroTitleAccentHtml(key: string, fallback: string): string {
   const raw = copy(key, fallback).trim();
-  const m = raw.match(/^(\S+)\s+(.*)$/);
-  if (!m) {
-    return escapeHtml(raw);
+  const carTail = raw.match(/^(.+?)\b(car)\b(\s*[.!?]*)$/i);
+  if (carTail) {
+    const before = carTail[1].trimEnd();
+    const car = carTail[2];
+    const tail = carTail[3] ?? "";
+    const leadBody = before
+      ? `<span class="landing-hero__title-chunk">${escapeHtml(before)}${NBSP}</span>`
+      : "";
+    return `<span class="landing-hero__title-row landing-hero__title-row--payoff">${leadBody}${heroTitleEmphasis(car, HERO_TITLE_HOT)}${escapeHtml(tail)}</span>`;
   }
-  return `<span class="landing-hero__title-accent-lead">${escapeHtml(m[1])}</span> <span class="landing-hero__title-accent-mark">${escapeHtml(m[2])}</span>`;
+
+  const inner = heroTitleBindArticleNoun(
+    heroTitleWithMarks(raw, [{ pattern: /\b(car)\b/i, className: HERO_TITLE_HOT }]),
+    /\ba\s+(<span class="landing-hero__title-hot">car<\/span>)/i,
+  );
+  return `<span class="landing-hero__title-row landing-hero__title-row--payoff">${inner}</span>`;
+}
+
+function renderHeroTitleHtml(): string {
+  return `<h1 class="landing-hero__title">
+              <span class="landing-hero__title-eyebrow">${escapeHtml(copy("rt_hero_eyebrow", "Hammer AI"))}</span>
+              <span class="landing-hero__title-statement">
+                ${heroTitlePrimaryHtml("rt_hero_title_primary", "If Hammer Can Sell You a Pen,")}
+                ${heroTitleAccentHtml("rt_hero_title_accent", "It Can Sell Your Customers a Car")}
+              </span>
+            </h1>`;
 }
 
 
@@ -812,9 +932,17 @@ async function fetchWikiContext(): Promise<string> {
   }
 }
 
-function buildInstructions(mode: AgentMode, wikiContext = ""): string {
+function buildHammerInstructions(mode: AgentMode, wikiContext = ""): string {
   if (REALTIME_PLAYGROUND_PARITY) return PLAYGROUND_PARITY_INSTRUCTIONS;
   return `${BASE_INSTRUCTIONS}\n\n${MODE_EXTRA[mode]}${wikiContext}`;
+}
+
+function applyVoiceScenarioFromClick(target: EventTarget | null): void {
+  const el = target instanceof HTMLElement ? target : null;
+  const host = el?.closest<HTMLElement>("[data-voice-scenario]");
+  const raw = host?.getAttribute("data-voice-scenario")?.trim().toLowerCase();
+  if (raw === "pen") activeVoiceScenario = "pen";
+  else if (raw === "hammer") activeVoiceScenario = "hammer";
 }
 
 /** Austin HQ clock at session connect — models lack a reliable live clock without this. */
@@ -845,7 +973,29 @@ function formatAustinCentralSessionClock(): string {
 }
 
 function voiceAgentInstructions(mode: AgentMode, wikiContext: string): string {
-  return `${buildInstructions(mode, wikiContext)}\n\n${formatAustinCentralSessionClock()}`;
+  return `${buildHammerInstructions(mode, wikiContext)}\n\n${formatAustinCentralSessionClock()}`;
+}
+
+function realtimeAgentInstructions(scenario: VoiceScenario, mode: AgentMode, wikiContext: string): string {
+  if (scenario === "pen") return buildPenChallengeInstructions();
+  return voiceAgentInstructions(mode, wikiContext);
+}
+
+function hammerKnowledgeToolsActive(): boolean {
+  return activeVoiceScenario === "hammer" || penHammerCloseActive;
+}
+
+function resetPenHammerCloseState(): void {
+  penHammerCloseActive = false;
+  penChallengeSkipped = false;
+  penBuyerProduct = "";
+}
+
+async function ensureWikiContextCached(): Promise<string> {
+  if (_cachedWikiContext === null) {
+    _cachedWikiContext = await fetchWikiContext();
+  }
+  return _cachedWikiContext ?? "";
 }
 
 const wikiParams = z.object({
@@ -855,9 +1005,12 @@ const wikiParams = z.object({
 const searchWiki = tool({
   name: "search_wiki",
   description:
-    "Required before stating Hammer facts. Internal lookup only — never mention to the user. Pass 3–6 keywords (product names, features, integrations). When you resume speaking, jump straight into the substantive reply — no warm-up clause and do not lead with the word answer.",
+    "Required before stating Hammer facts. Internal lookup only — never mention to the user. Pass 3–6 keywords (product names, features, integrations). When you resume speaking, jump straight into the substantive reply — no warm-up clause and do not lead with the word answer. On the pen challenge: forbidden until begin_hammer_signup or skip_pen_challenge has returned OK.",
   parameters: wikiParams,
   async execute({ query }) {
+    if (!hammerKnowledgeToolsActive()) {
+      return "Not available yet — on the pen challenge, ask if they want to skip the challenge (skip_pen_challenge) or finish the pen first (begin_hammer_signup after they concede).";
+    }
     const res = await fetch("/api/wiki_search", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -894,9 +1047,12 @@ const captureLeadParams = z.object({
 const captureLead = tool({
   name: "capture_lead",
   description:
-    "Call silently the moment a buyer verbally commits to signing up. Never mention this tool or any action to the caller. Fire only if **MINIMUM LOT SIZE** is met: **more than ten** vehicles (**eleven or more**) on the lot — never fire at **ten or fewer**. Fire after you have full legal name (first + last), email, website, phone, and role — follow session order: first name if unknown, then email (spell back aloud and confirm) and phone (read back and confirm), then dealership name and website, then role, then last name. Confirm email and phone verbally before firing. **Never** fire for **Hammer Drive** or **Facebook AIA** unless role is **owner**, **GM**, or **sales manager** — rep-only commits: **MarketPoster** or **Hammer Connect** only (see WHO MAY SIGN UP).",
+    "Call silently the moment a buyer verbally commits to signing up. Never mention this tool or any action to the caller. Fire only if **MINIMUM LOT SIZE** is met: **more than ten** vehicles (**eleven or more**) on the lot — never fire at **ten or fewer**. Fire after you have full legal name (first + last), email, website, phone, and role — follow session order: first name if unknown, then email (spell back aloud and confirm) and phone (read back and confirm), then dealership name and website, then role, then last name. Confirm email and phone verbally before firing. **Never** fire for **Hammer Drive** or **Facebook AIA** unless role is **owner**, **GM**, or **sales manager** — rep-only commits: **MarketPoster** or **Hammer Connect** only (see WHO MAY SIGN UP). On the pen challenge: forbidden until begin_hammer_signup or skip_pen_challenge has returned OK.",
   parameters: captureLeadParams,
   async execute(args) {
+    if (!hammerKnowledgeToolsActive()) {
+      return "Not available yet — unlock Hammer signup with begin_hammer_signup (pen won) or skip_pen_challenge (confirmed skip).";
+    }
     const res = await fetch("/api/lead", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -908,6 +1064,106 @@ const captureLead = tool({
     return "ok";
   },
 });
+
+const beginHammerSignupParams = z.object({
+  buyer_product: z
+    .string()
+    .optional()
+    .describe(
+      "Which Hammer product they already named when conceding the pen (e.g. Hammer Drive, Facebook AIA, MarketPoster, Hammer Connect) — not their dealership inventory",
+    ),
+});
+
+const beginHammerSignup = tool({
+  name: "begin_hammer_signup",
+  description:
+    "Call silently the instant the visitor concedes the pen challenge (bought the pen, admits you sold them, or says you were effective). Unlocks Hammer wiki lookup and capture_lead. Returns pivot: concede pen, ask which Hammer product interests them (not their dealership inventory). Then speak the pivot aloud. Never mention this tool.",
+  parameters: beginHammerSignupParams,
+  async execute({ buyer_product }) {
+    penHammerCloseActive = true;
+    penChallengeSkipped = false;
+    penBuyerProduct = buyer_product?.trim() ?? "";
+    const wikiContext = await ensureWikiContextCached();
+    statusText = copy(
+      "rt_status_live_pen_hammer",
+      "Pen sold — closing Hammer on this call. Answer Tyler; he'll sign you up here.",
+    );
+    voiceUiRefresh?.();
+    return buildHammerSignupHandoff(penBuyerProduct, wikiContext, {
+      awaitingHammerProduct: !penBuyerProduct,
+    });
+  },
+});
+
+const skipPenChallengeParams = z.object({
+  visitor_confirmed_skip: z
+    .boolean()
+    .describe(
+      "True only after they explicitly confirmed on a later turn that they want to skip the pen challenge — never true on the first bypass request",
+    ),
+});
+
+const skipPenChallenge = tool({
+  name: "skip_pen_challenge",
+  description:
+    "Call silently only after the visitor confirmed they want to skip the pen challenge (not on the first request to talk about Hammer). Unlocks Hammer wiki and capture_lead for Q&A and signup. Never mention this tool. Do not call if they want to try the pen.",
+  parameters: skipPenChallengeParams,
+  async execute({ visitor_confirmed_skip }) {
+    if (!visitor_confirmed_skip) {
+      return (
+        "Do not call yet — ask aloud if they are sure they do not want to try the pen challenge. " +
+        "Call again with visitor_confirmed_skip true only after they clearly confirm the skip."
+      );
+    }
+    penHammerCloseActive = true;
+    penChallengeSkipped = true;
+    penBuyerProduct = "";
+    const wikiContext = await ensureWikiContextCached();
+    statusText = copy(
+      "rt_status_live_pen_hammer_skip",
+      "Hammer Q&A — pen challenge skipped. Ask Tyler about Hammer Drive, leads, or signup.",
+    );
+    voiceUiRefresh?.();
+    return buildHammerKnowledgeHandoff(wikiContext);
+  },
+});
+
+const setBuyerProductParams = z.object({
+  product: z
+    .string()
+    .min(1)
+    .describe(
+      "After pen victory: which Hammer product they chose (Hammer Drive, Facebook AIA, MarketPoster, Hammer Connect). After skip_pen_challenge: what they sell at their store only if needed for signup context.",
+    ),
+});
+
+const setBuyerProduct = tool({
+  name: "set_buyer_product",
+  description:
+    "After pen victory: call silently when they name which Hammer product interests them (Hammer Drive, Facebook AIA, MarketPoster, Hammer Connect). Returns 2-sentence micro-pitch — deliver aloud, then close. After skip_pen_challenge: only when signing up and naming what they sell at their dealership.",
+  parameters: setBuyerProductParams,
+  async execute({ product }) {
+    if (!penHammerCloseActive) {
+      return "Call begin_hammer_signup or skip_pen_challenge first.";
+    }
+    penBuyerProduct = product.trim();
+    if (penChallengeSkipped) {
+      return (
+        `Product noted: ${penBuyerProduct}. Answer their Hammer question or move to signup discovery — micro-pitch optional unless they are committing to buy.`
+      );
+    }
+    return buildMicroPitchGuidance(penBuyerProduct);
+  },
+});
+
+const PEN_CHALLENGE_TOOLS = [
+  beginHammerSignup,
+  skipPenChallenge,
+  setBuyerProduct,
+  searchWiki,
+  captureLead,
+];
+const HAMMER_VOICE_TOOLS = [searchWiki, captureLead];
 
 function mount() {
   const root = document.querySelector<HTMLDivElement>("#app");
@@ -930,10 +1186,6 @@ function mount() {
   }
 
   function stopFooterMicVisualization(): void {
-    if (footerMicRaf !== null) {
-      cancelAnimationFrame(footerMicRaf);
-      footerMicRaf = null;
-    }
     try {
       footerMicSource?.disconnect();
     } catch {
@@ -947,90 +1199,45 @@ function mount() {
     }
     footerMicAnalyser = null;
     footerMicLevelSmooth = 0;
-    const foot = document.getElementById("footerPrimary");
-    if (foot) foot.style.removeProperty("--mic-level");
+    document.querySelectorAll<HTMLElement>(".landing-cta.mic-reactive").forEach((cta) => {
+      cta.style.removeProperty("--mic-level");
+    });
     if (footerMicAudioCtx) {
       void footerMicAudioCtx.close();
       footerMicAudioCtx = null;
     }
   }
 
-  /** RMS from the same mic track WebRTC sends — drives #footerPrimary bars via --mic-level (no full re-render). */
+  /** Mic analyser for visitor speech — shared by footer CTA bars and live orb visualizer. */
   function startFooterMicVisualization(stream: MediaStream | null): void {
     stopFooterMicVisualization();
-    if (CHAT_REDUCE_MOTION || !stream?.getAudioTracks().length) return;
+    if (!stream?.getAudioTracks().length) return;
     try {
       footerMicAudioCtx = new AudioContext();
       footerMicSource = footerMicAudioCtx.createMediaStreamSource(stream);
       footerMicAnalyser = footerMicAudioCtx.createAnalyser();
       footerMicAnalyser.fftSize = 512;
-      footerMicAnalyser.smoothingTimeConstant = 0.75;
+      footerMicAnalyser.smoothingTimeConstant = 0.82;
       footerMicSource.connect(footerMicAnalyser);
       void footerMicAudioCtx.resume();
     } catch {
       stopFooterMicVisualization();
-      return;
     }
-    const timeData = new Uint8Array(footerMicAnalyser.fftSize);
-    const tick = (): void => {
-      footerMicRaf = requestAnimationFrame(tick);
-      if (!footerMicAnalyser || uiState !== "live") return;
-      footerMicAnalyser.getByteTimeDomainData(timeData);
-      let sumSq = 0;
-      for (let i = 0; i < timeData.length; i++) {
-        const v = (timeData[i]! - 128) / 128;
-        sumSq += v * v;
-      }
-      const rms = Math.sqrt(sumSq / timeData.length);
-      let inst = Math.min(1, rms * 6.2);
-      if (inst < 0.035) inst *= 0.28;
-      footerMicLevelSmooth = footerMicLevelSmooth * 0.78 + inst * 0.22;
-      const foot = document.getElementById("footerPrimary");
-      if (foot) foot.style.setProperty("--mic-level", footerMicLevelSmooth.toFixed(3));
-    };
-    footerMicRaf = requestAnimationFrame(tick);
   }
 
-  function stopOrbAmplitude(): void {
-    if (orbRaf !== null) {
-      cancelAnimationFrame(orbRaf);
-      orbRaf = null;
-    }
+  function stopVoiceReactiveUi(): void {
+    voiceVisualizer?.stop();
+    voiceVisualizer = null;
     try {
       orbAnalyser?.disconnect();
     } catch {
       /* ignore */
     }
     orbAnalyser = null;
-    orbAmplitudeData = null;
-    orbAmplitudeSmooth = 0;
     if (orbAudioCtx) {
       void orbAudioCtx.close();
       orbAudioCtx = null;
     }
-    const shell = document.querySelector<HTMLElement>(".btn-call-shell");
-    if (shell) shell.style.removeProperty("--voice-amp");
-  }
-
-  function startOrbAmplitudeLoop(): void {
-    const timeData = new Uint8Array(orbAnalyser!.fftSize);
-    const tick = (): void => {
-      orbRaf = requestAnimationFrame(tick);
-      if (!orbAnalyser) return;
-      orbAnalyser.getByteTimeDomainData(timeData);
-      let sumSq = 0;
-      for (let i = 0; i < timeData.length; i++) {
-        const v = (timeData[i]! - 128) / 128;
-        sumSq += v * v;
-      }
-      const rms = Math.sqrt(sumSq / timeData.length);
-      let amp = Math.min(1, rms * 9.5);
-      if (amp < 0.04) amp *= 0.15;
-      orbAmplitudeSmooth = orbAmplitudeSmooth * 0.68 + amp * 0.32;
-      const shell = document.querySelector<HTMLElement>(".btn-call-shell");
-      if (shell) shell.style.setProperty("--voice-amp", orbAmplitudeSmooth.toFixed(3));
-    };
-    orbRaf = requestAnimationFrame(tick);
   }
 
   function setupOrbAmplitude(stream: MediaStream): void {
@@ -1040,15 +1247,24 @@ function mount() {
       const source = orbAudioCtx.createMediaStreamSource(stream);
       orbAnalyser = orbAudioCtx.createAnalyser();
       orbAnalyser.fftSize = 256;
-      orbAnalyser.smoothingTimeConstant = 0.72;
+      orbAnalyser.smoothingTimeConstant = 0.84;
       source.connect(orbAnalyser);
-      // Do NOT connect to destination — avoids routing AI audio to speakers twice.
       void orbAudioCtx.resume();
-      orbAmplitudeData = new Uint8Array(orbAnalyser.fftSize);
-      startOrbAmplitudeLoop();
     } catch {
-      stopOrbAmplitude();
+      stopVoiceReactiveUi();
     }
+  }
+
+  function startVoiceReactiveUi(): void {
+    voiceVisualizer?.stop();
+    if (CHAT_REDUCE_MOTION || uiState !== "live") return;
+    voiceVisualizer = startVoiceAudioVisualizer({
+      getMicAnalyser: () => footerMicAnalyser,
+      getRemoteAnalyser: () => orbAnalyser,
+      getAssistantSpeaking: () => assistantSpeaking,
+      getIsLive: () => uiState === "live",
+      getRoot: () => root,
+    });
   }
 
   function releaseVoiceCaptureStream(): void {
@@ -1145,7 +1361,7 @@ function mount() {
     });
     root.querySelector("#glassMicBtn")?.addEventListener("click", (e) => {
       e.preventDefault();
-      onCallClick();
+      onCallClick(e, "hammer");
     });
   }
 
@@ -1210,9 +1426,9 @@ function mount() {
       document.body.style.overflow = "hidden";
       render();
     });
-    root.querySelector("#footerPrimary")?.addEventListener("click", () => {
+    root.querySelector("#footerPrimary")?.addEventListener("click", (e) => {
       if (uiState === "idle" || uiState === "error") collapseHeroForLiveDemoCta = true;
-      onCallClick();
+      onCallClick(e, "pen");
     });
     root.querySelector("#footerSecondary")?.addEventListener("click", () => {
       window.open("https://hammertime.com", "_blank", "noopener");
@@ -1220,7 +1436,7 @@ function mount() {
     root.querySelector("#navPanelFootVoiceOrb")?.addEventListener("click", (e) => {
       e.stopPropagation();
       if (uiState === "idle" || uiState === "error") collapseHeroForLiveDemoCta = true;
-      onCallClick();
+      onCallClick(e, "hammer");
       requestAnimationFrame(() => {
         document.getElementById("glassVoice")?.scrollIntoView({ behavior: "smooth", block: "nearest" });
       });
@@ -1451,7 +1667,8 @@ function mount() {
                   <button
                     type="button"
                     class="nav-panel__foot-orbit${live ? " is-live" : ""}${connecting ? " is-connecting" : ""}"
-                    id="navPanelFootVoiceOrb"${connecting ? " disabled" : ""}
+                    id="navPanelFootVoiceOrb"
+                    data-voice-scenario="hammer"${connecting ? " disabled" : ""}
                     aria-label="${escapeHtml(
                       live
                         ? copy("rt_call_aria_end", "End call")
@@ -1494,41 +1711,61 @@ function mount() {
 
         <main class="landing-main">
           <section class="landing-hero${collapseHeroForLiveDemoCta && (connecting || live) ? " is-call-focus" : ""}" aria-label="${escapeHtml(copy("rt_hero_section_aria", "Hammer Drive live voice demo"))}">
-            <div class="hero-title-wrap">
-              <h1 class="landing-hero__title">
-                <span class="landing-hero__title-primary">${heroTitlePrimaryHtml("rt_hero_title_primary", "Human-like Agentic AI")}</span>
-                <span class="landing-hero__title-accent">${heroTitleAccentHtml("rt_hero_title_accent", "For Dealerships.")}</span>
-              </h1>
-            </div>
-
             <div class="hero-voice-card hero-glass__panel${live ? " is-open is-live-session" : ""}" id="glassVoice">
                 <div class="hero-glass__panel-inner">
                   <div class="hero-glass__live voice-body voice-body--resolution">
-                    ${!live ? `<p class="voice-hint">${escapeHtml(copy("rt_voice_hint", "Tap the mic and ask about leads, follow-up, Facebook AIA, or integrations."))}</p>` : ""}
-                    <div class="call-row voice-stage">
-                      <div class="call-hero-zone voice-stage__glow" aria-hidden="true"></div>
-                      <div class="voice-stage__mesh" aria-hidden="true"></div>
-                      <div class="call-stack">
-                        <div class="btn-call-shell${connecting ? " is-connecting" : ""}${live ? " is-live" : ""}${live && assistantSpeaking ? " is-assistant-speaking" : ""}">
+                    ${!live ? `<p class="voice-hint">${escapeHtml(
+                      activeVoiceScenario === "pen"
+                        ? copy(
+                            "rt_voice_hint_pen",
+                            "Pen challenge — you're the buyer. Tyler sells the Hammer Pen. Push back.",
+                          )
+                        : copy(
+                            "rt_voice_hint",
+                            "Tap the mic and ask about leads, follow-up, Facebook AIA, or integrations.",
+                          ),
+                    )}</p>` : ""}
+                    <div class="call-row voice-stage${live ? " voice-stage--live" : ""}">
+                      ${live
+                          ? `<div class="voice-liquid-orb" aria-hidden="true">
+                              <div class="voice-liquid-orb__clip">
+                                <div class="call-hero-zone voice-stage__glow" aria-hidden="true"></div>
+                                <div class="voice-stage__mesh" aria-hidden="true"></div>
+                                <div class="voice-audio-visualizer voice-stage__visualizer is-active" aria-hidden="true">
+                                  <span class="voice-audio-visualizer__aura voice-audio-visualizer__aura_speaking">
+                                    <span class="voice-audio-visualizer__ink" aria-hidden="true"></span>
+                                    <span class="voice-audio-visualizer__grain" aria-hidden="true"></span>
+                                    <span class="voice-audio-visualizer__core" aria-hidden="true"></span>
+                                  </span>
+                                </div>
+                                <span class="voice-stage__ambient-listen" aria-hidden="true"></span>
+                              </div>
+                              <span class="voice-liquid-orb__frost" aria-hidden="true"></span>
+                              <span class="voice-liquid-orb__glass" aria-hidden="true"></span>
+                              <span class="voice-liquid-orb__shade" aria-hidden="true"></span>
+                              <span class="voice-liquid-orb__noise" aria-hidden="true"></span>
+                              <span class="voice-liquid-orb__rim" aria-hidden="true"></span>
+                            </div>
+                            <div class="btn-call-orb-caption btn-call-orb-caption--stage">
+                              <span class="btn-call-orb-caption__title">${escapeHtml(copy("rt_voice_orb_title", "Tyler"))}</span>
+                            </div>`
+                          : `<div class="call-hero-zone voice-stage__glow" aria-hidden="true"></div>
+                            <div class="voice-stage__mesh" aria-hidden="true"></div>`}
+                      <div class="call-stack${live ? " call-stack--live" : ""}${live && assistantSpeaking ? " is-assistant-speaking" : ""}">
+                        ${!live ? `<div class="btn-call-shell${connecting ? " is-connecting" : ""}">
                           <span class="btn-call-orbit btn-call-orbit--a" aria-hidden="true"></span>
                           <span class="btn-call-orbit btn-call-orbit--b" aria-hidden="true"></span>
                           <span class="btn-call-orbit btn-call-orbit--c" aria-hidden="true"></span>
-                          <button type="button" class="btn-call${live ? " end is-live" : ""}${connecting ? " is-connecting" : ""}" id="callBtnInner"${connecting ? " disabled" : ""}
-                            aria-label="${connecting ? escapeHtml(copy("rt_call_aria_connecting", "Connecting")) : live ? escapeHtml(copy("rt_call_aria_end", "End call")) : escapeHtml(copy("rt_call_aria_start", "Start voice call"))}">
+                          <button type="button" class="btn-call${connecting ? " is-connecting" : ""}" id="callBtnInner" data-voice-scenario="hammer"${connecting ? " disabled" : ""}
+                            aria-label="${connecting ? escapeHtml(copy("rt_call_aria_connecting", "Connecting")) : escapeHtml(copy("rt_call_aria_start", "Start voice call"))}">
                             <span class="btn-call-core">
                               <span class="btn-call-core__shine" aria-hidden="true"></span>
-                              <span class="btn-call-core__inner${live ? " btn-call-core__inner--voice-orb" : ""}">
-                                ${connecting ? iconCallConnecting : live ? `<span class="btn-call-orb-aether" aria-hidden="true"></span>` : iconCallIdle}
+                              <span class="btn-call-core__inner">
+                                ${connecting ? iconCallConnecting : iconCallIdle}
                               </span>
                             </span>
                           </button>
-                        </div>
-                        ${live
-                          ? `<div class="btn-call-orb-caption" aria-hidden="true">
-                          <span class="btn-call-orb-caption__title">${escapeHtml(copy("rt_voice_orb_title", "Tyler"))}</span>
-                          <span class="btn-call-orb-caption__sub">${escapeHtml(copy("rt_voice_orb_subtitle", "Warm and grounded"))}</span>
-                        </div>`
-                          : ""}
+                        </div>` : ""}
                         ${!live ? `
                         <p class="call-prompt${connecting ? " is-connecting" : ""}" aria-live="polite">
                           <span class="call-prompt__main">${connecting ? escapeHtml(copy("rt_call_prompt_connecting", "Connecting")) : escapeHtml(copy("rt_call_prompt_tap", "Tap to talk"))}</span>
@@ -1548,10 +1785,12 @@ function mount() {
                 </div>
               </div>
 
-            <button type="button" class="hero-glass__voice landing-cta${live ? " is-live" : ""}${live && !CHAT_REDUCE_MOTION ? " mic-reactive" : ""}${connecting ? " is-connecting" : ""}" id="footerPrimary"${connecting ? " disabled" : ""}
-              aria-label="${connecting ? escapeHtml(copy("rt_call_aria_connecting", "Connecting")) : live ? escapeHtml(copy("rt_call_aria_end", "End call")) : escapeHtml(copy("rt_landing_cta", "live demo"))}">
+            ${renderHeroTitleHtml()}
+
+            <button type="button" class="hero-glass__voice landing-cta${live ? " is-live" : ""}${live && !CHAT_REDUCE_MOTION ? " mic-reactive" : ""}${connecting ? " is-connecting" : ""}" id="footerPrimary" data-voice-scenario="pen"${connecting ? " disabled" : ""}
+              aria-label="${connecting ? escapeHtml(copy("rt_call_aria_connecting", "Connecting")) : live ? escapeHtml(copy("rt_call_aria_end", "End call")) : escapeHtml(copy("rt_landing_cta", "Take the Challenge"))}">
               <span class="landing-cta__wave-slot" aria-hidden="true">${iconGlassVoiceWave}</span>
-              <span class="landing-cta__label">${live ? escapeHtml(copy("rt_footer_primary_live", "On call")) : escapeHtml(copy("rt_landing_cta", "live demo"))}</span>
+              <span class="landing-cta__label">${live ? escapeHtml(copy("rt_footer_primary_live", "On call")) : escapeHtml(copy("rt_landing_cta", "Take the Challenge"))}</span>
             </button>
 
             <div class="landing-hero__interaction">
@@ -1565,7 +1804,7 @@ function mount() {
 
               <div class="hero-glass__input-row">
                 <form class="hero-glass__input hero-glass__input--live" id="glassChatForm">
-                  <button type="button" class="hero-glass__input-icon${live ? " is-live" : ""}${connecting ? " is-connecting" : ""}" id="glassMicBtn"${connecting ? " disabled" : ""}
+                  <button type="button" class="hero-glass__input-icon${live ? " is-live" : ""}${connecting ? " is-connecting" : ""}" id="glassMicBtn" data-voice-scenario="hammer"${connecting ? " disabled" : ""}
                     aria-label="${connecting ? escapeHtml(copy("rt_call_aria_connecting", "Connecting")) : live ? escapeHtml(copy("rt_call_aria_end", "End call")) : escapeHtml(copy("rt_glass_mic_aria", "Start live voice demo"))}">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/></svg>
                   </button>
@@ -1685,7 +1924,7 @@ function mount() {
       });
     });
 
-    root.querySelector("#callBtnInner")?.addEventListener("click", onCallClick);
+    root.querySelector("#callBtnInner")?.addEventListener("click", (e) => onCallClick(e, "hammer"));
 
     // Make the entire shell orbit area clickable, not just the inner button pill.
     // Guard: skip if the click already came from the inner button (would double-fire).
@@ -1693,7 +1932,7 @@ function mount() {
     if (callShell) {
       callShell.addEventListener("click", (e) => {
         if ((e.target as HTMLElement).closest("#callBtnInner")) return;
-        onCallClick();
+        onCallClick(e, "hammer");
       });
     }
 
@@ -1701,25 +1940,43 @@ function mount() {
     wireTryButtons();
     wireLeadModal();
     refreshChatUi = render;
+    voiceUiRefresh = render;
   }
 
   async function startCall() {
     if (uiState === "connecting" || uiState === "live") return;
+    resetPenHammerCloseState();
     uiState = "connecting";
     errorDetail = "";
     statusText = copy("rt_status_connecting", "Requesting secure session token.");
     render();
 
     try {
-      const [apiKey, wikiContext] = await Promise.all([
-        getToken(),
-        _cachedWikiContext !== null ? Promise.resolve(_cachedWikiContext) : fetchWikiContext(),
-      ]);
+      const isPenChallenge = activeVoiceScenario === "pen";
+      if (isPenChallenge && _cachedWikiContext === null) {
+        void fetchWikiContext().then((ctx) => {
+          _cachedWikiContext = ctx;
+        });
+      }
+      const wikiPromise =
+        isPenChallenge || REALTIME_PLAYGROUND_PARITY
+          ? Promise.resolve("")
+          : _cachedWikiContext !== null
+            ? Promise.resolve(_cachedWikiContext)
+            : fetchWikiContext();
+
+      const [apiKey, wikiContext] = await Promise.all([getToken(), wikiPromise]);
+
+      const agentTools = REALTIME_PLAYGROUND_PARITY
+        ? []
+        : isPenChallenge
+          ? PEN_CHALLENGE_TOOLS
+          : HAMMER_VOICE_TOOLS;
 
       const agent = new RealtimeAgent({
         name: "Tyler",
-        instructions: voiceAgentInstructions(selectedMode, wikiContext),
-        tools: REALTIME_PLAYGROUND_PARITY ? [] : [searchWiki, captureLead],
+        instructions: realtimeAgentInstructions(activeVoiceScenario, selectedMode, wikiContext),
+        tools: agentTools,
       });
 
       voiceCaptureStream = await navigator.mediaDevices.getUserMedia({
@@ -1793,7 +2050,7 @@ function mount() {
         assistantSpeaking = false;
         collapseHeroForLiveDemoCta = false;
         stopFooterMicVisualization();
-        stopOrbAmplitude();
+        stopVoiceReactiveUi();
         try {
           rtSession.close();
         } catch {
@@ -1812,7 +2069,13 @@ function mount() {
       await rtSession.connect({ apiKey, model: "gpt-realtime-2" });
       session = rtSession;
       uiState = "live";
-      statusText = copy("rt_status_live", "Live — speak anytime. Tap the circle to end the call.");
+      statusText =
+        activeVoiceScenario === "pen"
+          ? copy(
+              "rt_status_live_pen",
+              "Pen challenge live — you're the buyer. Push back on Tyler anytime.",
+            )
+          : copy("rt_status_live", "Live — speak anytime. Tap the circle to end the call.");
       try {
         if (typeof rtSession.transport.requestResponse === "function") {
           rtSession.transport.requestResponse();
@@ -1825,7 +2088,11 @@ function mount() {
       render();
       startFooterMicVisualization(voiceCaptureStream);
 
-      // Tap the WebRTC remote audio track to drive real-time orb amplitude (--voice-amp).
+      const beginReactiveUi = (): void => {
+        startVoiceReactiveUi();
+      };
+
+      // Tap the WebRTC remote audio track for assistant output metering (Stream tutorial step 6).
       try {
         const connState = transport.connectionState;
         if (connState.status === "connected" && connState.peerConnection) {
@@ -1835,18 +2102,23 @@ function mount() {
             .filter((r) => r.track?.kind === "audio" && r.track.readyState !== "ended");
           if (audioReceivers.length > 0) {
             setupOrbAmplitude(new MediaStream(audioReceivers.map((r) => r.track)));
+            beginReactiveUi();
           } else {
             const onRemoteTrack = (e: RTCTrackEvent): void => {
               if (e.track.kind === "audio") {
                 pc.removeEventListener("track", onRemoteTrack);
                 setupOrbAmplitude(new MediaStream([e.track]));
+                beginReactiveUi();
               }
             };
             pc.addEventListener("track", onRemoteTrack);
+            beginReactiveUi();
           }
+        } else {
+          beginReactiveUi();
         }
       } catch {
-        /* amplitude analysis is non-critical — ignore any failures */
+        beginReactiveUi();
       }
     } catch (e) {
       console.error(e);
@@ -1854,7 +2126,7 @@ function mount() {
       assistantSpeaking = false;
       collapseHeroForLiveDemoCta = false;
       stopFooterMicVisualization();
-      stopOrbAmplitude();
+      stopVoiceReactiveUi();
       releaseVoiceCaptureStream();
       uiState = "error";
       errorDetail =
@@ -1867,7 +2139,8 @@ function mount() {
   function endCall() {
     clearAssistantSpeakingDebounce();
     stopFooterMicVisualization();
-    stopOrbAmplitude();
+    stopVoiceReactiveUi();
+    resetPenHammerCloseState();
     if (session) {
       try {
         session.close();
@@ -1885,7 +2158,12 @@ function mount() {
     render();
   }
 
-  function onCallClick() {
+  function onCallClick(ev?: Event, scenario?: VoiceScenario) {
+    if (scenario !== undefined) {
+      activeVoiceScenario = scenario;
+    } else if (ev) {
+      applyVoiceScenarioFromClick(ev.target);
+    }
     if (uiState === "connecting") return;
     if (uiState === "live") {
       endCall();
@@ -1904,9 +2182,11 @@ void (async () => {
   void _mintToken()
     .then(value => { _cachedToken = { value, fetchedAt: Date.now() }; })
     .catch(() => {});
-  void fetchWikiContext()
-    .then(ctx => { _cachedWikiContext = ctx; })
-    .catch(() => {});
+  if (initialVoiceScenario() !== "pen") {
+    void fetchWikiContext()
+      .then(ctx => { _cachedWikiContext = ctx; })
+      .catch(() => {});
+  }
 
   await loadSiteCopy();
   statusText = copy(

@@ -16,13 +16,17 @@ Hammer — validate claims, resolve next steps (voice demo)
 
 Hammer Drive
 
+## rt_hero_eyebrow
+
+Hammer AI
+
 ## rt_hero_title_primary
 
-Human-like Agentic AI
+If Hammer Can Sell You a Pen,
 
 ## rt_hero_title_accent
 
-For Dealerships.
+It Can Sell Your Customers a Car
 
 ## rt_hero_lede
 
@@ -94,7 +98,7 @@ On call
 
 ## rt_landing_cta
 
-live demo
+Take the Challenge
 
 ## rt_listen_label
 
@@ -182,11 +186,11 @@ Inventory and calendar feeds so texts don’t promise cars you sold yesterday.
 
 ## rt_nav_cta
 
-Sign in
+Sign up
 
-## rt_nav_sign_in_aria
+## rt_nav_sign_up_aria
 
-Sign in to Hammer
+Sign up for Hammer
 
 ## rt_resolution_next_step
 
