@@ -134,13 +134,18 @@ def _openai_api_key() -> str:
 
 
 def _openai_api_key_and_source() -> tuple[str, str]:
-    from_file = _parse_openai_key_from_dotenv_file()
-    if from_file:
-        key = from_file
-        src = "server/.env"
-    else:
+  # Vercel/serverless: only process env (no server/.env on disk).
+    if _is_serverless():
         key = os.environ.get("OPENAI_API_KEY", "").strip()
         src = "process_environment"
+    else:
+        from_file = _parse_openai_key_from_dotenv_file()
+        if from_file:
+            key = from_file
+            src = "server/.env"
+        else:
+            key = os.environ.get("OPENAI_API_KEY", "").strip()
+            src = "process_environment"
     key = key.lstrip("\ufeff")
     if len(key) >= 2 and key[0] == key[-1] and key[0] in "\"'":
         key = key[1:-1].strip()
@@ -321,8 +326,11 @@ app.add_middleware(
 @app.get("/api/health")
 def health() -> dict:
     raw = _hammer_raw_dir_for_retrieval()
+    key, key_src = _openai_api_key_and_source()
     return {
         "ok": True,
+        "openai_configured": bool(key),
+        "openai_key_source": key_src if key else None,
         "wiki_dir": str(DEFAULT_WIKI_DIR),
         "hammer_raw_dir": str(raw) if raw else None,
         "kb_db": str(DEFAULT_KB_DB),

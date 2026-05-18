@@ -110,12 +110,19 @@ Repo-root `vercel.json` deploys:
 
 | Variable | Required | Notes |
 |----------|----------|--------|
-| `OPENAI_API_KEY` | **Yes** | Realtime session + chat |
+| `OPENAI_API_KEY` | **Yes** | Realtime session + chat. Without it, **Start call** fails with HTTP 503. |
 | `REALTIME_SALES_CORS_ORIGINS` | Optional | Extra origins (comma-separated). Vercel preview/production URLs are added automatically. |
 
-5. **Redeploy** after env changes.
+   From a machine with `server/.env` and a [Vercel token](https://vercel.com/account/tokens):
 
-**Build log check:** `vite build` + Python `api/index.py` bundled. Open `https://<your-deployment>/api/health` — should return JSON `"ok": true`.
+   ```powershell
+   $env:VERCEL_TOKEN = "..."
+   .\scripts\push-openai-key-to-vercel.ps1 -ProjectName sellmeapen
+   ```
+
+5. **Redeploy** after env changes (required — env vars are not applied to old deployments).
+
+**Build log check:** `vite build` + Python `api/index.py` bundled. Open `https://<your-deployment>/api/health` — should show `"ok": true` and **`"openai_configured": true`**.
 
 **Start call** uses `POST /api/realtime/session` on the same host (no separate API URL in the browser).
 

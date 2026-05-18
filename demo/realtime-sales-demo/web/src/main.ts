@@ -858,9 +858,21 @@ interface CachedToken { value: string; fetchedAt: number; }
 let _cachedToken: CachedToken | null = null;
 const TOKEN_MAX_AGE_MS = 50_000; // tokens expire at ~60 s; stay conservative
 
+function voiceTokenErrorMessage(status: number, detail: string): string {
+  if (status === 503 && /OPENAI_API_KEY/i.test(detail)) {
+    return copy(
+      "rt_error_openai_key",
+      "Voice server is missing OPENAI_API_KEY. In Vercel: Project → Settings → Environment Variables → add OPENAI_API_KEY for Production, then redeploy.",
+    );
+  }
+  return `Token HTTP ${status}: ${detail}`;
+}
+
 async function _mintToken(): Promise<string> {
   const res = await fetch("/api/realtime/session", { method: "POST" });
-  if (!res.ok) throw new Error(`Token HTTP ${res.status}: ${await readHttpErrorBody(res)}`);
+  if (!res.ok) {
+    throw new Error(voiceTokenErrorMessage(res.status, await readHttpErrorBody(res)));
+  }
   const json = (await res.json()) as { value?: string };
   if (!json.value) throw new Error("Server did not return an ephemeral client secret.");
   return json.value;

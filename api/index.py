@@ -31,6 +31,12 @@ for key in ("VERCEL_URL", "VERCEL_BRANCH_URL", "VERCEL_PROJECT_PRODUCTION_URL"):
         continue
     origin = host if host.startswith("http") else f"https://{host}"
     _extra.append(origin.rstrip("/"))
+# Custom domains (e.g. sellmeapen.vercel.app) may differ from VERCEL_URL.
+for fixed in (
+    "https://sellmeapen.vercel.app",
+    "https://hammer-sell-me-a-pen-challenge.vercel.app",
+):
+    _extra.append(fixed)
 if _extra:
     merged = [o.strip() for o in _cors.split(",") if o.strip()] + _extra
     os.environ["REALTIME_SALES_CORS_ORIGINS"] = ",".join(dict.fromkeys(merged))
