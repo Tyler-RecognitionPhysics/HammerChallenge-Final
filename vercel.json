@@ -1,7 +1,10 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "installCommand": "npm install --prefix demo/realtime-sales-demo/web",
-  "buildCommand": "npm run build --prefix demo/realtime-sales-demo/web",
+  "installCommand": "cd demo/realtime-sales-demo/web && npm ci --include=dev",
+  "buildCommand": "cd demo/realtime-sales-demo/web && npm run build",
   "outputDirectory": "demo/realtime-sales-demo/web/dist",
-  "rewrites": [{ "source": "/(.*)", "destination": "/index.html" }]
+  "rewrites": [
+    { "handle": "filesystem" },
+    { "source": "/(.*)", "destination": "/index.html" }
+  ]
 }

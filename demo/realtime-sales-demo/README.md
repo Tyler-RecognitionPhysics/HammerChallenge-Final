@@ -96,11 +96,20 @@ Browsers require a **secure context** for microphone access. `localhost` / `127.
 
 ## Deploy on Vercel (static frontend)
 
-The UI is a **Vite** app under `demo/realtime-sales-demo/web/`. The repo root includes `vercel.json` so a default import builds that folder into `dist/`.
+The UI is a **Vite** app under `demo/realtime-sales-demo/web/`. Vite is a **devDependency** — `vercel.json` uses `npm ci --include=dev` so the build installs Vite on Vercel (otherwise the deploy is empty and you get a platform **404: NOT_FOUND**).
+
+**Pick one layout (do not mix):**
+
+| Setting | Root Directory (Vercel UI) | Config file used |
+|--------|----------------------------|------------------|
+| A (recommended) | *(empty)* | repo root `vercel.json` |
+| B | `demo/realtime-sales-demo/web` | `web/vercel.json` |
 
 1. Import the GitHub repo in Vercel.
-2. Leave **Root Directory** empty (use repo-root `vercel.json`), **or** set Root Directory to `demo/realtime-sales-demo/web` (uses `web/vercel.json`).
-3. **Framework preset:** Vite (if using the `web` root).
-4. Deploy.
+2. Use **A** or **B** above. Clear any **Output Directory** override in Settings (let `vercel.json` set `dist`).
+3. **Redeploy** after changing root/output settings.
+4. Open the **Production** deployment URL (not an old preview link).
+
+**Build log check:** you should see `vite build` and `dist/index.html`. If the build step is missing or fails, fix that before debugging the URL.
 
 **Voice / API:** `/api/*` is served in dev by the **FastAPI** server (`demo/realtime-sales-demo/server`). A Vercel static deploy only hosts the frontend — **Start call** needs the API running elsewhere (e.g. Render, Railway, or `uvicorn` on a VM) with `REALTIME_SALES_CORS_ORIGINS` including your Vercel URL, or run the [single-server build](#run-single-server-after-build) on a host that serves both `dist/` and the API.
