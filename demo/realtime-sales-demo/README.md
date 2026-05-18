@@ -93,3 +93,14 @@ The web client uses **`@openai/agents` ^0.11.x** (requires **`zod` ^4** as a pee
 ## HTTPS note
 
 Browsers require a **secure context** for microphone access. `localhost` / `127.0.0.1` work over HTTP; public deploys should use **HTTPS**.
+
+## Deploy on Vercel (static frontend)
+
+The UI is a **Vite** app under `demo/realtime-sales-demo/web/`. The repo root includes `vercel.json` so a default import builds that folder into `dist/`.
+
+1. Import the GitHub repo in Vercel.
+2. Leave **Root Directory** empty (use repo-root `vercel.json`), **or** set Root Directory to `demo/realtime-sales-demo/web` (uses `web/vercel.json`).
+3. **Framework preset:** Vite (if using the `web` root).
+4. Deploy.
+
+**Voice / API:** `/api/*` is served in dev by the **FastAPI** server (`demo/realtime-sales-demo/server`). A Vercel static deploy only hosts the frontend — **Start call** needs the API running elsewhere (e.g. Render, Railway, or `uvicorn` on a VM) with `REALTIME_SALES_CORS_ORIGINS` including your Vercel URL, or run the [single-server build](#run-single-server-after-build) on a host that serves both `dist/` and the API.
