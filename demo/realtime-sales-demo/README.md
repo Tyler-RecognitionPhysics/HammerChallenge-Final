@@ -94,22 +94,29 @@ The web client uses **`@openai/agents` ^0.11.x** (requires **`zod` ^4** as a pee
 
 Browsers require a **secure context** for microphone access. `localhost` / `127.0.0.1` work over HTTP; public deploys should use **HTTPS**.
 
-## Deploy on Vercel (static frontend)
+## Deploy on Vercel (frontend + voice API)
 
-The UI is a **Vite** app under `demo/realtime-sales-demo/web/`. Vite is a **devDependency** — `vercel.json` uses `npm ci --include=dev` so the build installs Vite on Vercel (otherwise the deploy is empty and you get a platform **404: NOT_FOUND**).
+Repo-root `vercel.json` deploys:
 
-**Pick one layout (do not mix):**
+- **Static UI** — Vite build from `demo/realtime-sales-demo/web/` → `dist/`
+- **Voice / chat API** — Python serverless `api/index.py` (FastAPI via Mangum) for `/api/*`
 
-| Setting | Root Directory (Vercel UI) | Config file used |
-|--------|----------------------------|------------------|
-| A (recommended) | *(empty)* | repo root `vercel.json` |
-| B | `demo/realtime-sales-demo/web` | `web/vercel.json` |
+**Vercel project settings**
 
-1. Import the GitHub repo in Vercel.
-2. Use **A** or **B** above. Clear any **Output Directory** override in Settings (let `vercel.json` set `dist`).
-3. **Redeploy** after changing root/output settings.
-4. Open the **Production** deployment URL (not an old preview link).
+1. Import the GitHub repo.
+2. **Root Directory:** leave **empty** (must include repo-root `api/` and `vercel.json`). Do **not** set Root Directory to `web/` only — the API will not deploy.
+3. Clear any **Output Directory** override in Settings.
+4. **Environment variables** (Project → Settings → Environment Variables):
 
-**Build log check:** you should see `vite build` and `dist/index.html`. If the build step is missing or fails, fix that before debugging the URL.
+| Variable | Required | Notes |
+|----------|----------|--------|
+| `OPENAI_API_KEY` | **Yes** | Realtime session + chat |
+| `REALTIME_SALES_CORS_ORIGINS` | Optional | Extra origins (comma-separated). Vercel preview/production URLs are added automatically. |
 
-**Voice / API:** `/api/*` is served in dev by the **FastAPI** server (`demo/realtime-sales-demo/server`). A Vercel static deploy only hosts the frontend — **Start call** needs the API running elsewhere (e.g. Render, Railway, or `uvicorn` on a VM) with `REALTIME_SALES_CORS_ORIGINS` including your Vercel URL, or run the [single-server build](#run-single-server-after-build) on a host that serves both `dist/` and the API.
+5. **Redeploy** after env changes.
+
+**Build log check:** `vite build` + Python `api/index.py` bundled. Open `https://<your-deployment>/api/health` — should return JSON `"ok": true`.
+
+**Start call** uses `POST /api/realtime/session` on the same host (no separate API URL in the browser).
+
+**Limits:** Serverless cold starts can add a few seconds before the first wiki search; learning pipeline is disabled on Vercel (`HAMMER_LEARNING_ENABLED=0`).

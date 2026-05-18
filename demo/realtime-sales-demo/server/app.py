@@ -104,6 +104,10 @@ def _find_repo_root() -> Path:
     )
 
 
+def _is_serverless() -> bool:
+    return os.environ.get("REALTIME_SALES_SERVERLESS", "").strip() in ("1", "true", "yes")
+
+
 REPO_ROOT = _find_repo_root()
 wiki_env_post = os.environ.get("REALTIME_SALES_WIKI_DIR", "").strip()
 DEFAULT_WIKI_DIR = (
@@ -277,10 +281,19 @@ def _max_tool_chars() -> int:
         return 6000
 
 
+def _cors_origins() -> list[str]:
+    raw = os.environ.get(
+        "REALTIME_SALES_CORS_ORIGINS",
+        "http://127.0.0.1:5173,http://localhost:5173",
+    )
+    return [o.strip() for o in raw.split(",") if o.strip()]
+
+
 @asynccontextmanager
 async def _lifespan(_: FastAPI):
-    ensure_kb_database(REPO_ROOT)
-    get_retriever()
+    if not _is_serverless():
+        ensure_kb_database(REPO_ROOT)
+        get_retriever()
     key, src = _openai_api_key_and_source()
     if key:
         suf = key[-4:].encode("ascii", "backslashreplace").decode("ascii")
@@ -298,7 +311,7 @@ app = FastAPI(title="Hammer Realtime sales voice demo API", version="0.1.0", lif
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=os.environ.get("REALTIME_SALES_CORS_ORIGINS", "http://127.0.0.1:5173,http://localhost:5173").split(","),
+    allow_origins=_cors_origins(),
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -387,14 +400,15 @@ def chat(body: ChatRequest) -> ChatResponse:
     except Exception as exc:
         raise HTTPException(status_code=500, detail=str(exc)) from exc
     best_score = float(pairs[0][1]) if pairs else 0.0
-    schedule_after_turn(
-        REPO_ROOT,
-        user_text=q,
-        assistant_text=reply,
-        retrieval_best_score=best_score,
-        channel="realtime-sales-chat",
-        cache_clear=invalidate_realtime_sales_retriever_cache,
-    )
+    if not _is_serverless():
+        schedule_after_turn(
+            REPO_ROOT,
+            user_text=q,
+            assistant_text=reply,
+            retrieval_best_score=best_score,
+            channel="realtime-sales-chat",
+            cache_clear=invalidate_realtime_sales_retriever_cache,
+        )
     return ChatResponse(reply=reply)
 
 
@@ -482,7 +496,7 @@ async def _mint_realtime_client_secret() -> Response:
     )
 
 
-if (WEB_DIST / "index.html").is_file():
+if not _is_serverless() and (WEB_DIST / "index.html").is_file():
     # Do NOT mount StaticFiles at "/" — that handler rejects POST and returns 405 for
     # /api/chat (the browser hits the same origin when using the built SPA). Serve
     # Vite output explicitly: /assets/* static files, everything else GET → index.html.

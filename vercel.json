@@ -3,7 +3,14 @@
   "installCommand": "cd demo/realtime-sales-demo/web && npm ci --include=dev",
   "buildCommand": "cd demo/realtime-sales-demo/web && npm run build",
   "outputDirectory": "demo/realtime-sales-demo/web/dist",
+  "functions": {
+    "api/index.py": {
+      "maxDuration": 60,
+      "includeFiles": "{wiki/**,knowledge/**,demo/realtime-sales-demo/server/**,demo/shared/**,raw/hammer-data/**}"
+    }
+  },
   "rewrites": [
+    { "source": "/api/(.*)", "destination": "/api/index" },
     { "handle": "filesystem" },
     { "source": "/(.*)", "destination": "/index.html" }
   ]
