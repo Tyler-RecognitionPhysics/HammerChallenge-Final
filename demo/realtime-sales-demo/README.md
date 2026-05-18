@@ -57,6 +57,65 @@ Then open **http://127.0.0.1:8780/** (API serves the Vite `dist/` folder).
 | `REALTIME_SALES_CORS_ORIGINS` | `http://127.0.0.1:5173,...` | CORS for dev |
 | `REALTIME_SALES_TOP_K` | `8` | Grounded chunks returned to the tool (max 12) |
 | `REALTIME_SALES_KB_DB` | `<repo>/knowledge/data/company_kb.sqlite` | SQLite FTS index used by retrieval |
+| `ZAPIER_LEAD_WEBHOOK_URL` | (required for signup) | Zapier Catch Hook URL from Zap 1 (see below) |
+| `ZAPIER_APPROVAL_CALLBACK_SECRET` | (recommended) | Shared secret; Zap 2 POSTs `X-Zapier-Secret` to `/api/zapier/approval` |
+
+### Zapier setup (agreement email + “I approve”)
+
+**Zap 1 — Send agreement on voice signup**
+
+1. Trigger: **Webhooks by Zapier** → **Catch Hook** → copy URL into `ZAPIER_LEAD_WEBHOOK_URL`.
+2. Filter: `event` **equals** `agreement_email_request`.
+3. Action: **Gmail** → **Send Email**  
+   - Filter (add): `productLine` equals `hammer_drive` (Hammer Drive) or `facebook_aia` (Facebook AIA). See `server/zapier/HAMMER_DRIVE_EMAIL.md` and `server/zapier/FACEBOOK_AIA_EMAIL.md`.  
+   - **To:** `email`  
+   - **Subject:** `agreementEmailSubject`  
+   - **Body:** `agreementEmailHtml` (HTML with HAMMER AI logo banner — set Gmail to **HTML** mode), or plain `agreementEmailBody`.  
+   - Or build your own body using `dealershipName`, `subscriptionMonthlyDisplay`, `firstMonthBillingDisplay`, `nextPaymentDate`, `billingSummary`.  
+   - See `server/zapier/HAMMER_DRIVE_EMAIL.md`.
+
+**Zap 2 — Record “I approve” (required before account creation)**
+
+The voice agent calls `check_agreement_approval` which reads this callback. **Without Zap 2, the AI cannot verify email approval.**
+
+Full setup: [`server/zapier/ZAPIER_I_APPROVE_SETUP.md`](server/zapier/ZAPIER_I_APPROVE_SETUP.md)
+
+1. Trigger: **Gmail** → **New Email** (inbox that receives agreement replies).
+2. Filter: body **contains** `I approve`.
+3. Action: **Webhooks by Zapier** → **POST**  
+   - URL: `https://<your-host>/api/zapier/approval` (local: `http://127.0.0.1:8780/api/zapier/approval`)  
+   - Header: `X-Zapier-Secret: <ZAPIER_APPROVAL_CALLBACK_SECRET>`  
+   - JSON: `{ "email": "<sender email>", "approved": true, "reply_text": "<body plain>" }`  
+4. Optional: send password email, Slack notify, etc.
+
+**API**
+
+| Route | Purpose |
+|-------|---------|
+| `POST /api/lead` | Voice `capture_lead` + website form → Zap 1 |
+| `POST /api/zapier/approval` | Zap 2 callback when visitor approves |
+| `GET /api/zapier/approval-status?email=` | Voice tool `check_agreement_approval` |
+| `POST /api/hammer/create-account` | Voice tool `create_hammer_account` (PHASE B, after I approve) |
+
+Voice signup sends `channel: voice` and `event: agreement_email_request`. The website lead modal sends `channel: website` (`event: website_lead`).
+
+### Hammer Office account creation (PHASE B)
+
+After Zap 2 records **I approve**, the voice agent collects name, phone, website, and role, then calls **`create_hammer_account`**. The server logs into [Hammer Office](https://office.hammer-corp.com/accounts/new) with staff credentials and submits the new-account form.
+
+Set on the server (see `server/.env.example`):
+
+| Variable | Purpose |
+|----------|---------|
+| `HAMMER_OFFICE_EMAIL` | Staff login for office.hammer-corp.com |
+| `HAMMER_OFFICE_PASSWORD` | Staff password |
+| `HAMMER_OFFICE_DRY_RUN=1` | Fill form only — do not submit (local testing) |
+| `HAMMER_OFFICE_USE_PLAYWRIGHT=1` | Browser automation if httpx form POST fails |
+| `HAMMER_OFFICE_HEADLESS=0` | Visible Chromium window while creating accounts |
+| `HAMMER_OFFICE_SLOW_MO=400` | Slow down actions (ms) when watching the browser |
+| `HAMMER_OFFICE_KEEP_OPEN=120` | Seconds to keep the window open after submit |
+
+The endpoint rejects creation until `GET /api/zapier/approval-status` shows **approved** for the buyer email.
 
 ## Voice vs Platform playground (`gpt-realtime-2`)
 

@@ -18,7 +18,7 @@ Hammer Drive
 
 ## rt_hero_eyebrow
 
-Hammer AI
+Hammer Pen Challenge
 
 ## rt_hero_title_primary
 
@@ -31,6 +31,26 @@ It Can Sell Your Customers a Car
 ## rt_hero_lede
 
 This page is built around two moves: **validation** (what the ingested Hammer materials actually support) and **resolution** (a short live voice pass where you pressure-test answers like a real manager). Nothing here is generic brochure filler.
+
+## rt_hero_sub_pills
+
+Talk to Tyler by voice—or type in the chat if you skip the mic.
+
+## rt_voice_hint_pen
+
+You're the buyer. Tyler sells the Hammer Pen—push back anytime.
+
+## rt_status_live_pen
+
+Live—you're the buyer. Push back on Tyler anytime.
+
+## rt_status_live_pen_hammer_skip
+
+Hammer Q&A live—ask Tyler about Hammer Drive, leads, or signup.
+
+## rt_glass_input_placeholder
+
+Push back on Tyler—or ask about Hammer for dealers
 
 ## rt_hero_bullet_1
 
@@ -114,7 +134,7 @@ Integrations
 
 ## rt_nav_panel_how_1
 
-Nearly half of internet leads still arrive after your doors close. The shopper often still has your vehicle on screen. Hammer sends the first text in seconds, keeps working the thread for weeks—not one message and silence—and writes the updates your team needs into the CRM you already use.
+Lead comes in. Hammer texts in seconds, follows up for weeks, and logs it in your CRM.
 
 ## rt_nav_panel_how_2_title
 
@@ -122,7 +142,7 @@ Reply while the listing still has their attention
 
 ## rt_nav_panel_how_2
 
-You reach them while the listing is still fresh. When there is no mobile on the file, email fills the gap so nothing sits overnight.
+Reach buyers while the listing is still fresh. No phone? Email fills in overnight.
 
 ## rt_nav_panel_how_3_title
 
@@ -130,7 +150,7 @@ Follow-up when buyers go quiet
 
 ## rt_nav_panel_how_3
 
-Automatic re-touch across the 30-, 60-, and 90-day timelines a busy floor rarely has time to honor by hand.
+Auto follow-up at 30, 60, and 90 days—without your floor chasing by hand.
 
 ## rt_nav_panel_how_4_title
 
@@ -138,7 +158,7 @@ Notes and next steps land in your CRM
 
 ## rt_nav_panel_how_4
 
-Conversation notes, disposition, and next steps land in the same system your reps and managers already run, not a shadow inbox.
+Notes and next steps go into your CRM—not a side inbox.
 
 ## rt_nav_panel_how_5_title
 
@@ -146,7 +166,7 @@ Your rep inherits the full conversation
 
 ## rt_nav_panel_how_5
 
-When a salesperson takes the thread, they get the full story and can own the close without re-asking what already happened.
+Reps get the full story. Buyers don't repeat what already happened.
 
 ## rt_nav_panel_how_6_title
 
@@ -154,7 +174,7 @@ Replies that sound like your store
 
 ## rt_nav_panel_how_6
 
-Your inventory, hours, and floor rules shape what gets said, so the voice matches the store, not a generic script.
+Your stock, hours, and rules set the voice—not a generic script.
 
 ## rt_nav_panel_integrations_1
 

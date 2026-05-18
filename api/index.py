@@ -17,6 +17,7 @@ SHARED_DIR = ROOT / "demo" / "shared"
 os.environ.setdefault("REALTIME_SALES_REPO_ROOT", str(ROOT))
 os.environ.setdefault("REALTIME_SALES_SERVERLESS", "1")
 os.environ.setdefault("HAMMER_LEARNING_ENABLED", "0")
+os.environ.setdefault("REALTIME_SALES_PUBLIC_BASE_URL", "https://sellmeapen.vercel.app")
 
 for entry in (str(ROOT), str(SERVER_DIR), str(SHARED_DIR)):
     if entry not in sys.path:

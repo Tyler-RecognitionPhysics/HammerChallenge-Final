@@ -90,26 +90,8 @@ export function startVoiceAudioVisualizer(
     }
   }
 
-  function setActivity(next: VoiceVisualizerActivity): void {
-    if (activity === next) return;
-    activity = next;
-    const root = opts.getRoot();
-    if (!root) return;
-    const viz =
-      root.querySelector<HTMLElement>(".voice-stage__visualizer") ??
-      root.querySelector<HTMLElement>(".voice-audio-visualizer");
-    const stage =
-      root.querySelector<HTMLElement>(".voice-stage--live") ??
-      root.querySelector<HTMLElement>(".voice-stage");
-    const aura = viz?.querySelector<HTMLElement>(".voice-audio-visualizer__aura") ?? null;
-    viz?.classList.toggle("is-activity-listening", next === "listening");
-    viz?.classList.toggle("is-activity-speaking", next === "speaking");
-    stage?.classList.toggle("is-user-listening", next === "listening");
-    root.querySelector<HTMLElement>(".call-stack--live")?.classList.toggle(
-      "is-user-listening",
-      next === "listening",
-    );
-    if (aura) {
+  function applyAuraActivity(root: ParentNode, next: VoiceVisualizerActivity): void {
+    root.querySelectorAll<HTMLElement>(".voice-audio-visualizer__aura").forEach((aura) => {
       aura.classList.remove(
         "voice-audio-visualizer__aura_listening",
         "voice-audio-visualizer__aura_speaking",
@@ -119,7 +101,35 @@ export function startVoiceAudioVisualizer(
           ? "voice-audio-visualizer__aura_listening"
           : "voice-audio-visualizer__aura_speaking",
       );
-    }
+    });
+    root.querySelectorAll<HTMLElement>(".landing-cta__voice-orb").forEach((orb) => {
+      orb.classList.remove("is-listening", "is-speaking");
+      orb.classList.add(next === "listening" ? "is-listening" : "is-speaking");
+    });
+  }
+
+  function setActivity(next: VoiceVisualizerActivity): void {
+    if (activity === next) return;
+    activity = next;
+    const root = opts.getRoot();
+    if (!root) return;
+    const viz =
+      root.querySelector<HTMLElement>(".voice-stage__visualizer") ??
+      root.querySelector<HTMLElement>(".voice-audio-visualizer");
+    const pillOrb = root.querySelector<HTMLElement>(".landing-cta__voice-orb");
+    const stage =
+      root.querySelector<HTMLElement>(".voice-stage--live") ??
+      root.querySelector<HTMLElement>(".voice-stage");
+    viz?.classList.toggle("is-activity-listening", next === "listening");
+    viz?.classList.toggle("is-activity-speaking", next === "speaking");
+    pillOrb?.classList.toggle("is-activity-listening", next === "listening");
+    pillOrb?.classList.toggle("is-activity-speaking", next === "speaking");
+    stage?.classList.toggle("is-user-listening", next === "listening");
+    root.querySelector<HTMLElement>(".call-stack--live")?.classList.toggle(
+      "is-user-listening",
+      next === "listening",
+    );
+    applyAuraActivity(root, next);
   }
 
   function tick(): void {
@@ -234,12 +244,17 @@ export function startVoiceAudioVisualizer(
     const viz =
       root.querySelector<HTMLElement>(".voice-stage__visualizer") ??
       root.querySelector<HTMLElement>(".voice-audio-visualizer");
+    const pillOrb = root.querySelector<HTMLElement>(".landing-cta__voice-orb");
+    const pillChamber = root.querySelector<HTMLElement>(
+      "#footerPrimary.voice-live-end.is-live .landing-cta__wave-slot",
+    );
     const host = root.querySelector<HTMLElement>(".call-stack--live");
     const stage =
       root.querySelector<HTMLElement>(".voice-stage--live") ??
       root.querySelector<HTMLElement>(".voice-stage");
     const heroGlow = root.querySelector<HTMLElement>(".call-hero-zone");
     const liquidOrb = root.querySelector<HTMLElement>(".voice-liquid-orb");
+    const footerEnd = root.querySelector<HTMLElement>("#footerPrimary.voice-live-end.is-live");
     const micReactiveCtas = root.querySelectorAll<HTMLElement>(".landing-cta.mic-reactive");
 
     const motionAmp = reactive ? ampSmooth : displayVol;
@@ -275,7 +290,9 @@ export function startVoiceAudioVisualizer(
       Math.sin(t * 2.85) * (reactive ? 1.5 : 2.8)
     ).toFixed(2);
 
-    const blobTargets = [viz, stage, heroGlow, liquidOrb].filter(Boolean) as HTMLElement[];
+    const blobTargets = [viz, stage, heroGlow, liquidOrb, pillOrb, pillChamber, footerEnd].filter(
+      Boolean,
+    ) as HTMLElement[];
     for (const el of blobTargets) {
       el.style.setProperty("--voice-blob-x", blobX);
       el.style.setProperty("--voice-blob-y", blobY);
@@ -291,6 +308,18 @@ export function startVoiceAudioVisualizer(
       viz.style.setProperty("--volumeter-scale", scaleStr);
       viz.style.setProperty("--volumeter-brightness", brightStr);
       viz.style.setProperty("--voice-amp", amp);
+    }
+    if (pillOrb) {
+      pillOrb.style.setProperty("--volumeter-scale", scaleStr);
+      pillOrb.style.setProperty("--volumeter-brightness", brightStr);
+      pillOrb.style.setProperty("--voice-amp", amp);
+      pillOrb.classList.toggle("is-activity-listening", activity === "listening");
+      pillOrb.classList.toggle("is-activity-speaking", activity === "speaking");
+    }
+    if (footerEnd) {
+      footerEnd.style.setProperty("--voice-amp", amp);
+      footerEnd.classList.toggle("is-assistant-speaking", assistant);
+      footerEnd.classList.toggle("is-user-listening", activity === "listening");
     }
     if (host) {
       host.style.setProperty("--voice-amp", amp);
@@ -346,8 +375,10 @@ export function startVoiceAudioVisualizer(
         root.querySelector<HTMLElement>(".call-stack--live"),
         root.querySelector<HTMLElement>(".voice-stage--live"),
         root.querySelector<HTMLElement>(".voice-audio-visualizer"),
+        root.querySelector<HTMLElement>(".landing-cta__voice-orb"),
         root.querySelector<HTMLElement>(".call-hero-zone"),
         root.querySelector<HTMLElement>("#footerPrimary"),
+        root.querySelector<HTMLElement>("#footerPrimary.voice-live-end.is-live"),
       ]) {
         if (!el) continue;
         el.style.removeProperty("--volumeter-scale");

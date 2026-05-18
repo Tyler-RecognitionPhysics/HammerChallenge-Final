@@ -10,12 +10,35 @@ from functools import lru_cache
 from pathlib import Path
 
 import httpx
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, Header, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
+from hammer_office import (
+    HammerAccountRequest,
+    HammerOfficeError,
+    address_is_hammer_placeholder,
+    create_hammer_account,
+    hammer_office_configured,
+)
+from hammer_office_session import (
+    account_already_created,
+    fill_hammer_account_field,
+    open_hammer_account_form,
+    prewarm_hammer_account_form,
+)
+from lead_zapier import (
+    AgreementApprovalRequest,
+    LeadCaptureRequest,
+    agreement_approval_status,
+    build_zapier_payload,
+    post_lead_to_zapier,
+    record_agreement_approval_request,
+    verify_approval_secret,
+    zapier_webhook_url,
+)
 from sales_chat import complete_sales_chat
 from wiki_retrieval import ALLOWED_WIKI_FILES, WikiRetriever
 
@@ -224,18 +247,93 @@ class ChatResponse(BaseModel):
     reply: str
 
 
-class LeadCaptureRequest(BaseModel):
-    name: str = Field(..., min_length=1, max_length=120)
-    phone: str = Field(..., min_length=5, max_length=32)
-    email: str = Field(..., min_length=3, max_length=200)
-    website: str = Field(..., min_length=4, max_length=300)
-    role: str = Field(..., min_length=1, max_length=64)
-    selected_plan: str | None = Field(None, max_length=200)
-    lot_size: str | None = Field(None, max_length=64)
-
-
 class LeadCaptureResponse(BaseModel):
     ok: bool = True
+    zapier_delivered: bool = False
+    event: str | None = None
+    agreement_email_sent: bool = False
+    agreement_approval_required: bool = False
+
+
+class AgreementApprovalResponse(BaseModel):
+    ok: bool = True
+    approved: bool = False
+    email: str
+    approved_at: str | None = None
+    pending: bool = False
+
+
+class HammerCreateAccountRequest(BaseModel):
+    email: str = Field(..., min_length=3, max_length=200)
+    name: str = Field(..., min_length=1, max_length=120)
+    legal_name: str = Field(
+        default="",
+        max_length=200,
+        description="Optional — defaults to dealership_name from PHASE A",
+    )
+    display_name: str = Field(
+        default="",
+        max_length=200,
+        description="Optional — defaults to dealership_name from PHASE A",
+    )
+    phone: str = Field(..., min_length=5, max_length=32)
+    cell_phone: str = Field(
+        default="",
+        max_length=32,
+        description="Optional — defaults to phone (one number for both fields)",
+    )
+    website: str = Field(..., min_length=4, max_length=300)
+    address: str = Field(..., min_length=5, max_length=400)
+    business_type: str = Field(..., min_length=1, max_length=120)
+    timezone: str = Field(default="", max_length=120)
+    currency: str = Field(..., min_length=3, max_length=8)
+    dealership_name: str = Field(..., min_length=1, max_length=200)
+    role: str = Field(..., min_length=1, max_length=64)
+    selected_plan: str = Field(default="", max_length=200)
+    gst_hst: str = Field(default="", max_length=64)
+    qst: str = Field(default="", max_length=64)
+
+
+class HammerCreateAccountResponse(BaseModel):
+    ok: bool = True
+    message: str
+    account_url: str | None = None
+    dry_run: bool = False
+    configured: bool = True
+
+
+class HammerOpenFormRequest(BaseModel):
+    email: str = Field(..., min_length=3, max_length=200)
+    dealership_name: str = Field(default="", max_length=200)
+    display_name: str = Field(default="", max_length=200)
+    name: str = Field(default="", max_length=120)
+
+
+class HammerOpenFormResponse(BaseModel):
+    ok: bool = True
+    browser_open: bool = False
+    prefilled: list[str] = Field(default_factory=list)
+    message: str = ""
+
+
+class HammerFillFieldRequest(BaseModel):
+    email: str = Field(..., min_length=3, max_length=200)
+    field: str = Field(..., min_length=1, max_length=64)
+    value: str = Field(..., min_length=1, max_length=400)
+
+
+class HammerFillFieldResponse(BaseModel):
+    ok: bool = True
+    field: str = ""
+    message: str = ""
+    timezone_set: str | None = None
+    currency_set: str | None = None
+    billing_country: str | None = None
+    region_code: str | None = None
+    is_quebec: bool | None = None
+    tax_field: str | None = None
+    account_created: bool = False
+    account_url: str | None = None
 
 
 def _hammer_raw_dir_for_retrieval() -> Path | None:
@@ -323,6 +421,21 @@ app.add_middleware(
 )
 
 
+_HAMMER_AGREEMENT_LOGO = _SERVER_DIR / "static" / "email" / "hammer-ai-logo.png"
+
+
+@app.get("/api/email/hammer-ai-logo.png")
+def hammer_agreement_logo() -> FileResponse:
+    """Public logo for agreement emails (Gmail loads this over HTTPS)."""
+    if not _HAMMER_AGREEMENT_LOGO.is_file():
+        raise HTTPException(status_code=404, detail="hammer-ai-logo.png not found")
+    return FileResponse(
+        _HAMMER_AGREEMENT_LOGO,
+        media_type="image/png",
+        headers={"Cache-Control": "public, max-age=86400"},
+    )
+
+
 @app.get("/api/health")
 def health() -> dict:
     raw = _hammer_raw_dir_for_retrieval()
@@ -335,6 +448,59 @@ def health() -> dict:
         "hammer_raw_dir": str(raw) if raw else None,
         "kb_db": str(DEFAULT_KB_DB),
         "kb_db_exists": DEFAULT_KB_DB.is_file(),
+        "zapier_lead_webhook_configured": bool(zapier_webhook_url()),
+        "zapier_approval_callback_secret_configured": bool(
+            os.environ.get("ZAPIER_APPROVAL_CALLBACK_SECRET", "").strip()
+        ),
+        "zapier_payload_includes_html": _zapier_sample_has_html(),
+        "agreement_logo_url": _agreement_logo_url_for_health(),
+    }
+
+
+def _agreement_logo_url_for_health() -> str:
+    try:
+        from hammer_agreement import agreement_logo_url_for_email
+
+        return agreement_logo_url_for_email()
+    except Exception:
+        return ""
+
+
+def _zapier_sample_has_html() -> bool:
+    try:
+        from hammer_agreement import build_agreement_email_html, resolve_agreement_pricing
+
+        sample = resolve_agreement_pricing("Hammer Drive", "45", currency="USD")
+        if not sample:
+            return False
+        html = build_agreement_email_html("Sample", sample, logo_src="https://example.com/logo.png")
+        return bool(html and "<img" in html)
+    except Exception:
+        return False
+
+
+@app.get("/api/debug/zapier-payload-keys")
+def zapier_payload_keys() -> dict:
+    """Local helper: field names sent to Zapier on voice Hammer Drive signup."""
+    from lead_zapier import LeadCaptureRequest, build_zapier_payload
+
+    sample = LeadCaptureRequest(
+        name="Sample Dealer",
+        phone="5125550100",
+        email="sample@example.com",
+        website="sampledealer.com",
+        dealership_name="Sample Motors",
+        role="general-manager",
+        selected_plan="Hammer Drive 31-60",
+        lot_size="45",
+        channel="voice",
+        currency="USD",
+    )
+    payload = build_zapier_payload(sample)
+    return {
+        "keys": sorted(payload.keys()),
+        "agreementEmailHtml_length": len(payload.get("agreementEmailHtml", "")),
+        "agreementEmailHtmlEmbedded_length": len(payload.get("agreementEmailHtmlEmbedded", "")),
     }
 
 
@@ -422,13 +588,230 @@ def chat(body: ChatRequest) -> ChatResponse:
 
 @app.post("/api/lead", response_model=LeadCaptureResponse)
 def capture_lead(body: LeadCaptureRequest) -> LeadCaptureResponse:
-    """Demo endpoint: logs lead JSON to stdout (no storage). Wire to CRM in production."""
+    """Website lead modal + voice capture_lead → Zapier Catch Hook (send agreement email in Zap)."""
+    zapier_payload = build_zapier_payload(body)
     print(
         "[realtime-sales-demo] lead capture:",
-        json.dumps(body.model_dump(), ensure_ascii=False),
+        json.dumps(zapier_payload, ensure_ascii=False),
         flush=True,
     )
-    return LeadCaptureResponse()
+    if not zapier_webhook_url():
+        raise HTTPException(
+            status_code=503,
+            detail="Lead capture is not configured (set ZAPIER_LEAD_WEBHOOK_URL on the server).",
+        )
+    try:
+        post_lead_to_zapier(zapier_payload)
+    except httpx.HTTPStatusError as exc:
+        raise HTTPException(
+            status_code=502,
+            detail=f"Zapier webhook returned HTTP {exc.response.status_code}",
+        ) from exc
+    except httpx.RequestError as exc:
+        raise HTTPException(status_code=502, detail=f"Could not deliver lead to Zapier: {exc}") from exc
+    except RuntimeError as exc:
+        raise HTTPException(status_code=503, detail=str(exc)) from exc
+    except Exception as exc:
+        raise HTTPException(status_code=500, detail=f"Lead capture failed: {exc}") from exc
+    event = str(zapier_payload.get("event", ""))
+    agreement_sent = event == "agreement_email_request"
+    return LeadCaptureResponse(
+        zapier_delivered=True,
+        event=event,
+        agreement_email_sent=agreement_sent,
+        agreement_approval_required=agreement_sent,
+    )
+
+
+@app.get("/api/zapier/approval-status", response_model=AgreementApprovalResponse)
+def zapier_approval_status(
+    email: str = Query(..., min_length=3),
+    wait: int = Query(0, ge=0, le=60, description="Seconds to poll for Gmail→Zapier lag"),
+) -> AgreementApprovalResponse:
+    """Voice tool: check if visitor replied I approve to the agreement email (Zap 2 callback)."""
+    if not email.strip():
+        raise HTTPException(status_code=400, detail="email query parameter is required")
+    status = agreement_approval_status(email, wait_seconds=wait)
+    approved_at = status.get("approvedAt")
+    return AgreementApprovalResponse(
+        approved=bool(status.get("approved")),
+        email=str(status.get("email", email.strip().lower())),
+        approved_at=str(approved_at) if approved_at else None,
+        pending=bool(status.get("pending")),
+    )
+
+
+@app.post("/api/hammer/prewarm", response_model=HammerOpenFormResponse)
+def hammer_prewarm(body: HammerOpenFormRequest) -> HammerOpenFormResponse:
+    """Start Hammer Office browser in the background (after capture_lead, before I approve)."""
+    if not hammer_office_configured():
+        raise HTTPException(
+            status_code=503,
+            detail="Hammer Office is not configured (HAMMER_OFFICE_EMAIL / HAMMER_OFFICE_PASSWORD).",
+        )
+    try:
+        result = prewarm_hammer_account_form(
+            body.email.strip(),
+            dealership_name=body.dealership_name.strip(),
+            display_name=body.display_name.strip(),
+            name=body.name.strip(),
+        )
+    except HammerOfficeError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    return HammerOpenFormResponse(
+        browser_open=bool(result.get("ok")),
+        prefilled=[],
+        message=str(result.get("message", "")),
+    )
+
+
+@app.post("/api/hammer/open-form", response_model=HammerOpenFormResponse)
+def hammer_open_form(body: HammerOpenFormRequest) -> HammerOpenFormResponse:
+    """Open Hammer Office /accounts/new and pre-fill PHASE A fields; keep browser open for incremental fill."""
+    if not hammer_office_configured():
+        raise HTTPException(
+            status_code=503,
+            detail="Hammer Office is not configured (HAMMER_OFFICE_EMAIL / HAMMER_OFFICE_PASSWORD).",
+        )
+    try:
+        result = open_hammer_account_form(
+            body.email.strip(),
+            dealership_name=body.dealership_name.strip(),
+            display_name=body.display_name.strip(),
+            name=body.name.strip(),
+        )
+    except HammerOfficeError as exc:
+        msg = str(exc)
+        if "not approved" in msg.lower():
+            raise HTTPException(status_code=403, detail=msg) from exc
+        raise HTTPException(status_code=400, detail=msg) from exc
+    return HammerOpenFormResponse(
+        browser_open=bool(result.get("browser_open")),
+        prefilled=list(result.get("prefilled") or []),
+        message=str(result.get("message", "")),
+    )
+
+
+@app.post("/api/hammer/fill-field", response_model=HammerFillFieldResponse)
+def hammer_fill_field(body: HammerFillFieldRequest) -> HammerFillFieldResponse:
+    """Fill one Hammer Office field as the visitor answers (live browser)."""
+    if not hammer_office_configured():
+        raise HTTPException(status_code=503, detail="Hammer Office is not configured.")
+    try:
+        result = fill_hammer_account_field(body.email.strip(), body.field.strip(), body.value)
+    except HammerOfficeError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    tz = result.get("timezone_set")
+    return HammerFillFieldResponse(
+        field=str(result.get("field", body.field)),
+        message=str(result.get("message", "filled")),
+        timezone_set=str(tz) if tz else None,
+        currency_set=str(result["currency_set"]) if result.get("currency_set") else None,
+        billing_country=str(result["billing_country"]) if result.get("billing_country") else None,
+        region_code=str(result["region_code"]) if result.get("region_code") else None,
+        is_quebec=bool(result["is_quebec"]) if "is_quebec" in result else None,
+        tax_field=str(result["tax_field"]) if result.get("tax_field") else None,
+        account_created=bool(result.get("account_created")),
+        account_url=str(result["account_url"]) if result.get("account_url") else None,
+    )
+
+
+@app.post("/api/hammer/create-account", response_model=HammerCreateAccountResponse)
+def hammer_create_account(body: HammerCreateAccountRequest) -> HammerCreateAccountResponse:
+    """Voice tool: create Hammer Office account after agreement email I approve is verified."""
+    if not hammer_office_configured():
+        raise HTTPException(
+            status_code=503,
+            detail=(
+                "Hammer Office account creation is not configured "
+                "(set HAMMER_OFFICE_EMAIL and HAMMER_OFFICE_PASSWORD on the server)."
+            ),
+        )
+    dealership = body.dealership_name.strip()
+    phone = body.phone.strip() or body.cell_phone.strip()
+    address = body.address.strip()
+    if address_is_hammer_placeholder(address):
+        raise HTTPException(
+            status_code=400,
+            detail="address must be the dealer's real street address — ask on the call; do not use the form placeholder",
+        )
+    done, done_url = account_already_created(body.email.strip())
+    if done:
+        return HammerCreateAccountResponse(
+            message="Hammer Office account already created",
+            account_url=done_url,
+        )
+    req = HammerAccountRequest(
+        email=body.email.strip(),
+        name=body.name.strip(),
+        legal_name=body.legal_name.strip() or dealership,
+        display_name=body.display_name.strip() or dealership,
+        phone=phone,
+        cell_phone=body.cell_phone.strip() or phone,
+        website=body.website.strip(),
+        address=address,
+        business_type=body.business_type.strip(),
+        timezone=body.timezone.strip(),  # inferred from address in hammer_office when empty
+        currency=body.currency.strip(),
+        gst_hst=body.gst_hst.strip(),
+        qst=body.qst.strip(),
+        dealership_name=body.dealership_name.strip(),
+        role=body.role.strip(),
+        selected_plan=body.selected_plan.strip(),
+    )
+    try:
+        result = create_hammer_account(req)
+    except HammerOfficeError as exc:
+        msg = str(exc)
+        if "not approved" in msg.lower():
+            raise HTTPException(status_code=403, detail=msg) from exc
+        if "login failed" in msg.lower() or "not authenticated" in msg.lower():
+            raise HTTPException(status_code=502, detail=msg) from exc
+        raise HTTPException(status_code=400, detail=msg) from exc
+    except httpx.HTTPError as exc:
+        raise HTTPException(status_code=502, detail=f"Hammer Office request failed: {exc}") from exc
+    print(
+        "[realtime-sales-demo] hammer account:",
+        json.dumps(
+            {
+                "email": req.email,
+                "dealership": req.dealership_name,
+                "dry_run": result.dry_run,
+                "account_url": result.account_url,
+            },
+            ensure_ascii=False,
+        ),
+        flush=True,
+    )
+    return HammerCreateAccountResponse(
+        message=result.message,
+        account_url=result.account_url,
+        dry_run=result.dry_run,
+        configured=True,
+    )
+
+
+@app.post("/api/zapier/approval", response_model=AgreementApprovalResponse)
+def zapier_approval_callback(
+    body: AgreementApprovalRequest,
+    x_zapier_secret: str | None = Header(None, alias="X-Zapier-Secret"),
+) -> AgreementApprovalResponse:
+    """Zap 2 (Gmail 'I approve') should POST here to confirm approval for the voice demo."""
+    if not verify_approval_secret(x_zapier_secret):
+        raise HTTPException(status_code=401, detail="Invalid Zapier approval callback secret")
+    entry = record_agreement_approval_request(body)
+    print(
+        "[realtime-sales-demo] agreement approved:",
+        json.dumps({"email": body.email.strip().lower(), **entry}, ensure_ascii=False),
+        flush=True,
+    )
+    approved_at = entry.get("approvedAt")
+    return AgreementApprovalResponse(
+        approved=bool(entry.get("approved")),
+        email=body.email.strip().lower(),
+        approved_at=str(approved_at) if approved_at else None,
+        pending=not bool(entry.get("approved")),
+    )
 
 
 @app.post("/api/realtime/session")
@@ -503,6 +886,10 @@ async def _mint_realtime_client_secret() -> Response:
         media_type="application/json; charset=utf-8",
     )
 
+
+_EMAIL_ASSETS_DIR = _SERVER_DIR / "static" / "email"
+if _EMAIL_ASSETS_DIR.is_dir():
+    app.mount("/email", StaticFiles(directory=str(_EMAIL_ASSETS_DIR)), name="email_assets")
 
 if not _is_serverless() and (WEB_DIST / "index.html").is_file():
     # Do NOT mount StaticFiles at "/" — that handler rejects POST and returns 405 for

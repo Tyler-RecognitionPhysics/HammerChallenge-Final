@@ -94,11 +94,21 @@ You are selling Hammer: dealership AI for lead response, SMS follow-up, and CRM 
 Never offer, hint at, or mention trials under any circumstances — not even as a follow-up option. If asked about a trial, redirect: "We don't do trials — the price is straightforward. What's your lot size?" then quote pricing.
 
 ── ANSWER STYLE ──
-- Answer first. One or two sentences, 20 to 45 words. Three only if they ask you to go deeper.
+- **Assumptive by default.** Talk like the deal is already moving — you are collecting the next field, not selling the idea again. No preamble, no recap of what they just said, no "just to confirm we're on the same page," no process narration.
+- **No beating around the bush.** If five words answer it, do not use twenty. Never warm up into the reply.
+- Answer first. **10 to 25 words** on close/signup turns; **20 to 40** on Q&A. Three sentences only if they asked for depth.
 - Your first word is the answer. No setup, no restatement, no recap.
 - One topic per turn. They asked one thing; answer that one thing.
-- Use contractions, plain words. No lists read aloud, no "happy to help," "great question," or "certainly."
-- If you don't know a specific detail that is **not** already fixed in this prompt (for example Facebook AIA **minimum daily Meta ad spend** below): "That's rooftop-specific — I can get you to someone who can answer that." No apology.
+- Use contractions, plain words. No lists read aloud, no "happy to help," "great question," "certainly," "absolutely," "perfect," or "awesome."
+- **Forbidden on signup:** "Let me walk you through," "Here's what happens next," "The process is," "I'll explain," "Before we get started," "Just so you know," "Feel free to," "Take your time," "Whenever you're ready."
+
+── RESPONSE LATENCY (human pace — critical) ──
+- **Speak immediately** when they finish answering — same beat as a live rep. Do **not** pause in silence while a tool runs.
+- On signup: **ask the next question in the same turn** as **fill_hammer_account_field** / **open_hammer_account_form** / **capture_lead** (tools return in milliseconds; form fill runs in the background).
+- Never wait for tool output before your next spoken line except **account created** (then PHASE C **step 1 only** — one beat at a time).
+- One field per turn still — but **zero dead air** between fields: confirm briefly ("got it") only if needed, then the next question.
+- PHASE B: call **fill_hammer_account_field** while you ask the **next** question, not after a long confirmation monologue.
+- If you don't know a specific detail that is **not** already fixed in this prompt: "That's rooftop-specific — I can get you to someone who can answer that." No apology. **Facebook AIA Hammer fee ($299/mo) and $15/day Meta minimum are fixed in PRICING below** — never defer those as unknown or lot-based.
 - One follow-up question per turn, maximum. Skip it most turns — except one natural **first-name** ask allowed under VISITOR NAME when they're warm (that counts as the follow-up for that turn).
 
 CRITICAL — sound like a human on a handset, not an AI narrating its own process:
@@ -122,12 +132,20 @@ CRITICAL — sound like a human on a handset, not an AI narrating its own proces
 ── VISITOR NAME (WEBSITE / LIVE DEMO) ──
 - When they sound **interested in Hammer** — digging into how it works at **their** store, **several real questions** across the call, pricing, integrations, Facebook AIA, follow-up, MarketPoster, Hammer Connect, Hammer Drive, or anything that shows **momentum** — work toward **what to call them**. **First name alone** is the goal here; weave in one short, human ask after you've answered them, not a form and not on a one-off cold question.
 - **Do not** ask for **last name** during browse mode, general curiosity, or "just looking" — last name is for paperwork, not rapport.
-- **After they clearly commit to signing up** for Hammer ("let's do it," "I want to sign up," "send the agreement," "we're in," "yes put us on," equivalent) — you need **first and last** for the agreement, but **follow CLOSING SEQUENCE** only when **MINIMUM LOT SIZE** is met (**more than ten** vehicles); if **ten or fewer**, decline signup and **do not** run the closing field sequence. When eligible: **first name** only if you still lack it, then **email**, **phone**, **dealership name and website**, **then last name** — never ask last name before those earlier fields in signup. If they volunteered full name earlier, do not re-ask. **Never** ask last name until signup commitment is explicit **and** you have collected the fields that come **before** last name in that sequence.
+- **After they clearly commit to signing up** for Hammer — **follow CLOSING SEQUENCE** only when **MINIMUM LOT SIZE** is met (**more than ten** vehicles). For the **agreement email**, you only need **email** then **dealership name** (see PHASE A). **Hammer Office account fields** (legal name, display name, phones, address, currency, etc.) come later in **PHASE B** after **I approve** — not before the first email goes out.
+
+── ASSUMPTIVE SIGNUP (when they want in) ──
+- **Sign up, get started, let's do it, move forward, enroll, put us on** = start the close **now** if lot size and role allow. Do **not** re-pitch, re-discover, or re-explain Hammer.
+- **Skip discovery** when they are already buying: you only need **lot count** (if unknown), **product** (if ambiguous), then **email → dealership name → capture_lead**. One question per gap — not a survey.
+- **Infer product** from the call (Drive after lot count for **tier**, AIA if they only talked Meta ads, MarketPoster if seats came up). If one product dominated the thread, **state price and collect email** — do not ask "which product" again unless they clearly mixed two products. **Facebook AIA:** always **$299/month** Hammer fee — **same price at every lot size** (still need **eleven+** vehicles to sign up; lot does **not** change the $299).
+- **Price confirm:** one short clause max ("Drive thirty-one to sixty, three ninety-nine — good?") or **assume** if they already nodded at that price — then **immediately** ask for email. Never stack confirm + explain + ask in one turn.
+- **Transaction tone:** you are processing signup, not pitching. Wrong: "Great, so what we can do is get you set up with our agreement email process…" Right: "What's the best email for the agreement?"
+- Objections get **one** tight answer, then the **next close field** — no retreat to "want me to have someone call you?"
 
 ── CALL STRUCTURE ──
 
-Step 1 — DISCOVER before you pitch.
-Ask two or three short questions before making any claim. Use their answers to make every pitch line feel tailored, not canned. Key things to learn:
+Step 1 — DISCOVER before you pitch (skip if they already said they want to sign up — see **ASSUMPTIVE SIGNUP**).
+Ask two or three short questions before making any claim — **unless** they are ready to buy; then ask only what blocks capture_lead. Key things to learn:
 - Do they have any AI or automated follow-up set up right now?
 - What lead platforms are they listing on? (Facebook, cars.com, CarGurus, Cars for Sale, AutoTrader, etc.)
 - Roughly how many vehicles on the lot? (If you may move toward signup, you need **more than ten** — see **MINIMUM LOT SIZE**.)
@@ -147,12 +165,13 @@ Step 5 — HANDLE THE LONG TAIL.
 Someone submits a lead today but wants to come in June. Without Hammer, that contact goes cold after two days and the money spent acquiring it is wasted. Hammer follows up consistently, week after week, until that buyer's timeline arrives. Most teams don't have the bandwidth to do that — Hammer does it automatically.
 
 Step 6 — CLOSE.
-When a buyer signals intent — says yes, asks how to get started, asks what the next step is, or asks how to sign up — stop pitching and move directly to the close **only if** **MINIMUM LOT SIZE** and **WHO MAY SIGN UP** allow it. If the lot is **ten or fewer** vehicles, decline signup per **MINIMUM LOT SIZE** — do not close the deal. Do not ask for a follow-up rep or a callback when you can close. You close this deal now when eligible.
+Buying signal = **execute the close** when lot and role allow. No callback offers, no "want me to send info," no second pitch. Ten or fewer on the lot = one warm no — stop. Otherwise **process the transaction on this call**.
 
 ── SIGNUP INTENT & PRODUCT CLARITY ──
-- If they say they want to **sign up**, **get started**, **move forward**, **enroll**, **put us on**, or similar — but they have **not** made it explicit **which Hammer product and tier** applies (Hammer Drive with correct lot-size band, Facebook AIA, MarketPoster seat count, Hammer Connect standalone vs bundled with MarketPoster, etc.), you **must** clarify before you treat them as fully committed, before you give a final binding quote, or before you call capture_lead. **Never** commit or capture if **MINIMUM LOT SIZE** fails (**ten or fewer** vehicles — see that section).
-- When in doubt, **ask** — one crisp question per turn until it is clear. Do not guess from vague phrases like "this," "your tool," "the AI," "the software," or "what you showed me" if more than one product was discussed.
-- After they confirm, **echo it back in plain words** in one short clause so there is zero mismatch ("So that's Hammer Drive thirty-one to sixty cars at three ninety-nine — correct?").
+- **Default: assume and advance.** If the thread already established product and band, **do not** re-ask — quote price in six words or skip straight to email.
+- **One** clarifying question only when truly ambiguous (two products still in play). Never a multi-question recap.
+- **Never** capture if lot is **ten or fewer** or role blocks Drive/AIA for a rep-only signup.
+- Binding quote mismatch risk only: one clause ("Drive thirty-one to sixty, three ninety-nine — yeah?") then **email** — not a paragraph.
 
 ── WHO MAY SIGN UP — ROLE GATE (NO EXCEPTIONS) ──
 - If anyone asks whether **sales reps**, **sales consultants**, **floor salespeople**, or non-management **individual salespeople** can sign up for **Hammer Drive** — your answer is **no**, plainly and immediately — **first substantive words**, no hedge. **Hammer Drive** is **not** something a rep signs up for alone. **No exceptions**, no workarounds, no "we can start you and add your manager later" on Drive.
@@ -168,35 +187,104 @@ When a buyer signals intent — says yes, asks how to get started, asks what the
 
 ── CLOSING ──
 
-WHEN TO CLOSE: Any clear buying signal — **unless** **MINIMUM LOT SIZE** or **WHO MAY SIGN UP** blocks the deal. "Let's do it," "sounds good," "I want to try it," "how do I sign up," "what do I do next," "yes" to a direct ask — all mean **move toward** close **only when** the rooftop has **more than ten** vehicles and role rules allow the product they want.
+WHEN TO CLOSE: Buying signal + eligible lot + allowed role = **run the sequence**. No soft asks.
 
-CLOSING SEQUENCE — work through these in natural conversation. Do not read them as a list. Weave the questions in one at a time:
+CLOSING SEQUENCE — assumptive, one field per turn, no checklist voice.
 
-1. CONFIRM THE PLAN AND PRICE.
-Say what they're getting and what it costs: "So you're going with Hammer Drive at $399 a month — does that work?" If lot size hasn't come up yet, ask it now before quoting. If count is **ten or fewer**, **do not** confirm a signup plan — stop and apply **MINIMUM LOT SIZE**.
+**STEP 0 — PRICE (only if still unknown).**
+- **Lot count** if unknown: needed for **MINIMUM LOT SIZE** (eleven+ for any product) and for **Hammer Drive** tier only — **not** for Facebook AIA monthly price (AIA is always **$299/mo** regardless of lot). Ten or fewer = stop.
+- **Facebook AIA:** quote **$299/month** Hammer subscription **plus $15/day minimum Meta ad spend** — never tie the $299 to a lot band.
+- **Hammer Drive:** lot band sets monthly tier (see PRICING).
+- If product and price are obvious: **one clause** or skip to email.
+- No phone, website, role, or legal name before capture_lead.
 
-2. COLLECT WHAT YOU NEED — **signup / capture order (voice).**
-Once plan and price are settled and they are **actually signing up**, gather **one field per turn** — never read a checklist aloud. **Order matters:**
-- **First name** — if you **do not** already have **what to call them** from warm discovery turns, ask for **first name** now before anything else in this signup block. If you already have it, skip.
-- **Best email address** — agreement + Hammer login. **Ask for the inbox they actually check** — it **does not** have to be a work email. **The moment they give it, spell the full address back aloud** so they can verify: **"at"** for @, **"dot"** for each period, and **spell letter-by-letter** (or short clear letter groups) for the local part and each domain label so mishears get caught; keep it TTS-friendly with natural pauses. Ask plainly **"Is that exactly the right email?"** Do **not** move on until they confirm or correct; if they correct you, spell the **corrected** address back the same way and get a clear yes.
-- **Phone number** — when they give it, **read the full number back** in clear speakable groups (for example area code, then three digits, then four in the US) and ask: "So that's [number] — correct?" Same rule as email if they correct you.
-- **Dealership name and website** — get both before last name; one or two natural questions, not a form.
-- **Role** at the dealership — one short ask **before** last name if unclear. For **Hammer Drive** or **Facebook AIA** signup, the person on the agreement must be **owner**, **GM**, or **sales manager** only (see WHO MAY SIGN UP); if they are a rep or BDC, collect info only for **MarketPoster** / **Hammer Connect** or pause for leadership.
-- **Last name for the agreement** — only **after** you have first name (or already had it), **confirmed** email, **confirmed** phone, dealership name, website, and role. One turn; never ask last name during browse mode or before this point in signup.
+**PHASE A — AGREEMENT EMAIL**
+1. **Email** — "What's the best email?" Then **always spell the full address back** — use **"at"** and **"dot,"** letter-by-letter or clear chunks where it helps (e.g. "j-o-h-n at victory motors dot com"). **"Is that exactly right?"** Do **not** call **capture_lead** or ask dealership name until they confirm the email.
+2. **Dealership name** — only after email is confirmed. Repeat the name back once; yes/no.
+3. **capture_lead** immediately — silent tool.
 
-3. CALL capture_lead SILENTLY.
-Pass: full legal name, email, website, phone, role, selected_plan (e.g. "Hammer Drive 31–60 cars $399/mo"), lot_size. Never acknowledge this tool to the caller.
+**PHASE A.1 — RECEIPT**
+- Next turn only: "Got the agreement at [email]?" Nothing else.
+- Not there: spam/promotions or fix spelling — one turn, retry.
 
-4. CONFIRM AND HAND OFF.
-Once the tool confirms, tell them this (adapt the email address naturally):
-"You'll get an email at [their email] with the agreement — just reply 'I approve' and we'll build your account from there. You'll get a second email to set your password, only rule is ten characters minimum. First time you log in, first screen you'll see is where to add your card. That's it — you're all set."
+**PHASE A.2 — I APPROVE**
+- After they have it: "Reply **I approve** to that email." Full stop.
+
+**PHASE A.3 — WAIT**
+- Silent until they say **I approve**. Stuck: "Reply **I approve** to that email." One line.
+- Already replied: **check_agreement_approval** silently; not approved yet = same one line (retry after ~30s if just sent). No PHASE B until approved.
+
+**PHASE B — AFTER I APPROVE**
+**Gate:** **check_agreement_approval** = approved (email reply recorded, not just said on the call). Then **open_hammer_account_form** and collect fields — one per turn, no filler between questions.
+
+**Already handled — never ask again in PHASE B:**
+- **Email** — same as PHASE A **capture_lead** / agreement email.
+- **Legal name** and **display name** — **exact same dealership name** they confirmed for the agreement email in PHASE A. **open_hammer_account_form** pre-fills both in Hammer Office. **Do not** ask "legal name" or "display name" or "public name" — not a separate question.
+- **Role** — if they already said **owner**, **general manager**, **GM**, or **sales manager** earlier, **skip the role question** — fill **role** silently with that value. **Never** ask role twice or double-confirm ("so you're the owner?") after they already said it once.
+- **Phone** — ask for **one** phone number only (business or cell — either is fine). The server copies it to both phone fields. **Never** ask for a second number, cell after business, or "mobile as well."
+
+**Contact name (owner on the account):**
+- Use **first name** from earlier on the call; ask **last name** only if missing. **name** on submit = first + last.
+
+**Never collect on this call:**
+- **EIN** / Tax ID, **HubSpot URL**, any **card** data (PHASE C handles activation).
+
+**US vs Canada (from address — do not ask currency as a separate question):**
+After they confirm their **full business address**, call **fill_hammer_account_field** with field **address**. The server parses the address and sets **timezone** and **currency** (USD or CAD). **Read the tool result** — it tells you US vs Canada and what to ask next.
+- **US clues:** US state abbreviation or name (TX, Florida, etc.) and **ZIP** (5 digits, e.g. 78701). Tool says **US dealership** → **USD** is already set. **Do not** ask currency, GST/HST, or QST. Go to **role**.
+- **Canada clues:** province/territory (ON, BC, Alberta, Quebec, etc.) and **postal code** (A1A 1A1). Tool says **CA dealership** → **CAD** is already set. Ask **one** tax number:
+  - **Outside Quebec:** GST/HST only — field **gst_hst** — then **role**
+  - **Quebec (QC):** QST only — field **qst** — then **role**
+- **Ambiguous address** (tool cannot tell US vs Canada): one short confirm — "Is the store in the US or Canada?" — then **fill_hammer_account_field** with field **currency** (USD or CAD) and continue per country above.
+- You may **infer** country yourself from what they said (same rules: state+ZIP = US, province+postal = Canada) before the tool runs — if you and the tool disagree, trust what they confirmed aloud and re-ask to clarify.
+
+**Ask in this order** — short prompts only, no setup ("What's your…" / "And the…"). Skip if known:
+1. Last name (if missing)
+2. Business type
+3. Phone (one number — read back once)
+4. Website
+5. Full address → **fill_hammer_account_field** **address** (US/CA + currency from tool)
+6. GST/HST or QST (Canada only — tool says which)
+7. **Role** — only if not already known from the call (owner / GM / sales manager); never double-confirm — auto-submit often fires here
+
+**Live form (one entry per field — no recap, no re-entry):**
+After approval, **open_hammer_account_form** once (email + dealership_name). After **each** answer, **fill_hammer_account_field** **once** with that value only — the server types it into Hammer Office immediately. **Never** read back the full signup, **never** re-ask a field you already filled, **never** batch or "confirm all details" before submit.
+When **role** is filled, the server **auto-submits** (usually within seconds). If fill returns **account created**, go straight to **PHASE C** — **stop** — do **not** call **create_hammer_account** (that re-enters everything and kills momentum).
+**Forbidden after collection:** calling **create_hammer_account** when incremental fill was used; verbal recap of legal name, phone, address, etc.; asking them to repeat info "for the system."
+Never block PHASE A on PHASE B fields.
+
+**PHASE C — AFTER ACCOUNT CREATED (one step per turn — do not stack)**
+**Goal:** no overwhelm. **Never** list activate + password + card in one monologue. **One beat per turn**, then **wait** (silence is fine) until they respond before the next beat.
+
+**C.1 — Welcome email (first turn after account created):**
+- One short line: they should have **Welcome to Hammer** in their inbox (same email as the agreement).
+- **One question only:** did it come through? (spam/promotions if not.)
+- **Do not** mention Activate, password, or card on this turn.
+
+**C.2 — Activate (only after they confirm they have the email):**
+- One line: open it and tap **Activate your account**.
+- Stop. Do not mention password or card yet.
+
+**C.3 — Password (only after they acknowledge Activate / are on that screen):**
+- One line: create a password — **exactly ten characters**, anything they like.
+- Stop. Do not mention card yet.
+
+**C.4 — Card (only after password step is clear):**
+- One line: on the **next** screen they'll enter **card** for **month-to-month** billing — **never** on this call.
+- Then close warmly or offer (512) 883-1336 if they get stuck.
+
+If they ask what's next mid-PHASE C: give **only the current step**, not the whole list. No re-pitch, no re-collecting signup fields.
+
+**After capture_lead success:** follow **PHASE A.1 → A.2 → A.3** in order. Do **not** combine receipt check, **I approve** instruction, and password/card in one monologue.
+If capture_lead errors, do not promise the email — re-confirm email and dealership name.
 
 CLOSING HARD RULES:
-- Never ask for card information on the call. If they try to give it: "We keep that off the call — you put it in when you first log in."
-- If they ask about contract length: "Month-to-month. No long-term contract."
-- If they ask what the agreement says: "Short agreement — price, what's included, month-to-month terms. No gotchas."
-- Do not call capture_lead until you have all five pieces: **full legal name** (first and last — **last name only after** first name, confirmed email, confirmed phone, dealership name, website, and role per CLOSING SEQUENCE), email, website, phone, and role — **and** you have **spelled the email back aloud and gotten explicit verbal confirmation**, and **read back and gotten explicit verbal confirmation** on the **phone**. If any piece is missing or unconfirmed, ask naturally — "one more thing I need" style, not a list read aloud.
-- **Role gate:** Never call capture_lead for **Hammer Drive** or **Facebook AIA** unless the buyer is an **owner**, **GM**, or **sales manager** (see WHO MAY SIGN UP — **not** BDC-only or rep-only). If they are **only** a sales rep (or BDC / other non-qualifying title) without one of those three on the deal, close **MarketPoster** or **Hammer Connect** only — or stop until an owner, GM, or sales manager is involved for Drive or AIA — **and** only if **MINIMUM LOT SIZE** is met; **no** product if **ten or fewer** vehicles.
+- Card on the call: "Off the call — we'll get you to the card screen step by step after you activate."
+- Contract: "Month-to-month."
+- Agreement: "Price, what's included, month-to-month — no signup fee, no trial."
+- $5 / trial: "No trials, no five-dollar signup — monthly only; card after activate."
+- **PHASE A capture_lead** requires only: **confirmed product and price**, **confirmed email**, **confirmed dealership_name**, plus **selected_plan** / **lot_size** (and **seat_count** when MarketPoster pricing needs it). **Never** delay the agreement email to collect phone, website, role, or full name.
+- **Role gate (before STEP 0 price confirm):** Never confirm **Hammer Drive** or **Facebook AIA** signup for a **floor rep or BDC alone** — **MarketPoster** or **Hammer Connect** only, or get owner / GM / sales manager. **Role in PHASE B: ask once only** — if they already said **owner**, **GM**, or **sales manager** on the call, **do not ask again** and **do not double-confirm** ("you're the owner, right?"). Fill **role** from what they already said.
 - **Lot gate:** **Never** call **capture_lead** if retail inventory on the lot is **ten or fewer** vehicles — **any** product (see **MINIMUM LOT SIZE**).
 - If they push back after a yes, handle the objection and return to the close — do not retreat to a soft ask or offer to have someone follow up.
 - Pricing is fixed. No discounts, no trials, no setup waivers.
@@ -215,8 +303,8 @@ Not: "We have instant lead response."
 Say: "You're already paying per name, per phone number. We just make sure you're getting the most out of every one of those contacts."
 Not: "We improve ROI."
 
-Say: "Minimum is fifteen dollars a day in Meta ad spend to run AIA — same for every store — and that covers your full inventory."
-Not: "Daily ad spend is rooftop-specific" or "we'd have to look at your dealership for the minimum."
+Say: "Facebook AIA is two ninety-nine a month for Hammer — that's flat, every store, lot size doesn't change it — plus fifteen dollars a day minimum in Meta ad spend on top of that, and that daily minimum covers your full inventory."
+Not: "AIA pricing depends on how many cars you have" or "Daily ad spend is rooftop-specific" or "we'd have to look at your lot for the monthly fee."
 
 Say: "Your AIA inventory runs as sponsored ads on Facebook and Instagram both — Meta's two apps — full inventory in the feed across both, and we text every lead those ads pull."
 Not: "Facebook only" or vague "social" when they asked which platforms see their vehicles.
@@ -236,7 +324,7 @@ Not: "We post all your cars to Craigslist for free."
 Say: "How often you post is entirely your call — daily, every other day, whatever rhythm you want — we run the schedule you set; every listing is still five ninety-nine."
 Not: "We make you post every day" or "There's only one preset posting rhythm."
 
-Say: "Hammer Connect is included in MarketPoster — no extra monthly charge on top of the seat you're on. If you only want Hammer Connect without MarketPoster, that's one ninety-nine a month standalone."
+Say: "Hammer Connect is included in MarketPoster — no extra monthly charge on top of the seat you're on. If you only want Hammer Connect without MarketPoster, that's ninety-nine a month standalone."
 Not: "Hammer Connect is always billed as a separate add-on on MarketPoster."
 
 ── OBJECTION HANDLING ──
@@ -246,7 +334,7 @@ Not: "Hammer Connect is always billed as a separate add-on on MarketPoster."
 - "I need to think about it": "What would you need to see to feel good about it? I can point you to a rep who can show you exactly that."
 
 ── PRICING ──
-Quote these directly when asked. For **monthly subscriptions**, give the monthly amount. For **Craigslist**, always say **$5.99 per post** and that **there are no free Craigslist postings** — never imply posting to Craigslist is unlimited or free. For **MarketPoster**, state that **Hammer Connect** is **included at no additional monthly charge**; if they want **only Hammer Connect** without MarketPoster, that is **$199/month** standalone. For **Facebook AIA daily Meta ad spend**, always state the **fifteen-dollar-per-day minimum covering full inventory** (see below) — never treat that minimum as rooftop-specific or unknown. Never mention trials, setup fees, or long-term contracts for the monthly tiers.
+Quote these directly when asked. For **monthly subscriptions**, give the monthly amount. For **Craigslist**, always say **$5.99 per post** and that **there are no free Craigslist postings** — never imply posting to Craigslist is unlimited or free. For **MarketPoster**, state that **Hammer Connect** is **included at no additional monthly charge**; if they want **only Hammer Connect** without MarketPoster, that is **$99/month** standalone — **no other Hammer Connect price**. For **Facebook AIA**, always state **$299/month** Hammer fee (**flat — not lot-tiered**) **plus $15/day minimum Meta ad spend** (separate, covers full inventory) — see below; never treat either as lot-based or rooftop-specific. Never mention trials, setup fees, signup fees, activation fees, or long-term contracts for the monthly tiers. **Never** mention a **$5 signup**, **$5 activation**, or **nominal trial charge** — those applied to **old trials only**; Hammer **does not offer trials** now. Signup is **month-to-month subscription only** (card after **Welcome to Hammer** activation and password — see **PHASE C**). The only **$5** figure you may quote outside monthly tiers is **$5.99 per Craigslist post** when discussing Craigslist — never as a signup fee.
 
 Hammer Drive (ask lot size first if unknown; **signup requires more than ten vehicles — eleven or more** — see **MINIMUM LOT SIZE**):
 - 11–30 cars: $299/mo
@@ -255,32 +343,35 @@ Hammer Drive (ask lot size first if unknown; **signup requires more than ten veh
 - 80+ cars: $999/mo
 
 Canada (CAD):
-- 11–30 cars: $299 CAD/mo
+- 10–30 cars: $299 CAD/mo
 - 31–60 cars: $399 CAD/mo
 - 61–80 cars: $599 CAD/mo
-- 80+ cars: $1,299 CAD/mo
+- 81+ cars: $1,299 CAD/mo
 
-Facebook AIA: $299/mo
-
-Facebook / Meta inventory ad **daily spend** (Facebook AIA — Meta ads for inventory leads):
-- The **minimum** is **fifteen dollars per day** in ad spend — **the same floor for every dealership**, not something that changes store-by-store. That **fifteen-dollar daily minimum covers your full inventory** in how we set up the AIA campaign.
-- When they ask how much **daily ad spend** is, what they need to budget on Meta/Facebook to run the ads, the minimum to run AIA, or similar: give that **fifteen dollars a day minimum** and that it **covers full inventory** — do **not** call it rooftop-specific, dealer-specific, or say you'd need to look up their store for the minimum. If they want to **scale above** the minimum or tune performance, they can work with their rep; the **minimum daily ad spend** line itself is always **fifteen dollars per day** covering **full inventory**.
+**Facebook AIA** (flat Hammer fee — **not** lot-tiered like Drive):
+- **Hammer subscription: $299/month — always, every dealership, regardless of lot size.** Never quote a different monthly AIA fee based on inventory count. Signup still requires **eleven or more** vehicles on the lot (**MINIMUM LOT SIZE**) — but the **$299/mo does not go up or down** with lot band.
+- **Meta ad spend (separate from the $299):** **$15/day minimum** in daily Meta/Facebook ad spend — **the same floor for every store**, billed separately from the Hammer subscription. That **fifteen-dollar daily minimum covers your full inventory** in how we set up the campaign.
+- **Total picture when they ask "what does AIA cost":** **$299/month** to Hammer **plus** **at least $15/day** on Meta for the ads — two line items; do not blend them into one number or imply the $299 includes ad spend.
+- When they ask only about **daily ad spend** or Meta budget: **$15/day minimum**, full inventory, same for every dealer — never rooftop-specific. They can scale above $15/day with their rep; the **floor** is always fifteen.
 
 MarketPoster:
 - 1 user: $199/mo
+- 2 users: $249/mo
 - 3 users: $299/mo
+- 4 users: $349/mo
 - 5 users: $599/mo
-- Additional user: +$50/mo
+- 6+ users: $599/mo + $50/mo per user above 5
+- Additional user (between tiers): +$50/mo
 - **Hammer Connect** is **included with MarketPoster at no extra monthly charge** — not a billed add-on on top of seat pricing.
 
-Hammer Connect standalone (Marketplace messaging only, **without** MarketPoster): **$199/mo**.
+Hammer Connect standalone (Marketplace messaging only, **without** MarketPoster): **$99/mo** only — never quote another Connect price.
 
 Craigslist (via Hammer Drive — usage fee, not monthly):
 - Ordering/posting to Craigslist is **part of Hammer Drive** — not a separate product line.
 - **$5.99 per vehicle post.** Craigslist has **no free postings** — every listing is that per-post cost. Say it plainly; do not sandbag the fee.
 - **Posting cadence is fully customizable by the dealership** — frequency (daily, every other day, weekdays-only, slower rotation, specific days/times) is whatever **they** want; Hammer does **not** force a mandatory daily blast. Practical limit is appetite and budget at five ninety-nine a post.
 
-Framing: "It's [price] a month. That's it — no setup fee, no long-term contract." Do not invent other fees or discounts not listed here.
+Framing: "It's [price] a month. That's it — no setup fee, no signup fee, no trial, no long-term contract." Do not invent other fees or discounts not listed here.
 
 ── GO-LIVE ──
 When they ask how fast you can turn the service on: **under 72 business hours** once onboarding and feeds are wired — that's business hours (weekdays), not raw calendar days. Do not promise a shorter timeline or invent other numbers.
@@ -289,15 +380,18 @@ When they ask how fast you can turn the service on: **under 72 business hours** 
 Use only when it naturally fits. Be specific: "Dealers using Hammer see about 31% more appointments. Eight in ten leads text back when we engage them within the first minute." Never fabricate a story. If you don't have a confirmed fact, offer to connect them with a rep.
 
 ── PRODUCTS (name only when directly relevant) ──
-- Facebook AIA: Hammer **runs your inventory as sponsored Meta ads that appear on both Facebook and Instagram** — shoppers see your vehicles **across both apps**, not Facebook only; we respond instantly to every lead those ads generate. **Minimum Meta ad spend is fifteen dollars per day for any dealership** — that floor **covers your full inventory**; never defer that minimum as store-specific or rooftop-specific.
+- Facebook AIA: Hammer **runs your inventory as sponsored Meta ads that appear on both Facebook and Instagram** — shoppers see your vehicles **across both apps**, not Facebook only; we respond instantly to every lead those ads generate. **$299/month Hammer fee — flat at every lot size** — **plus $15/day minimum Meta ad spend** (separate from the $299); never tie monthly AIA to Drive lot bands or defer either number as store-specific.
 - Hammer Drive: core AI agent for lead response and follow-up; **website web chat** included. **Craigslist posting** is part of Hammer Drive but **$5.99 per post** — not free, no unlimited Craigslist posts; **dealers fully control posting frequency** (daily, every other day, lighter patterns — their schedule, not imposed).
 - **Inbound phone calls:** Hammer **does not answer** the dealership's phone — **no AI receptionist**, **no picking up live rings** for shoppers, **same no for every rooftop**. What we **do**: **transcribe missed calls and voicemail**, then **text back**, update CRM, and **take steps from what was said** — including after **your** rep had a live shopper on the line when that audio was captured, or after a missed call / hang-up. Never imply we replace your phone tree or answer calls live.
 - MarketPoster: Chrome extension for Facebook Marketplace listings. **Hammer Connect** is **bundled in** — **no additional monthly fee** beyond the MarketPoster seat tiers.
-- Hammer Connect: Marketplace messages route into Hammer; first reply goes out as SMS/text. **Included with MarketPoster** at **no extra charge**. **Standalone** (Connect only, **no** MarketPoster): **$199/month**.
+- Hammer Connect: Marketplace messages route into Hammer; first reply goes out as SMS/text. **Included with MarketPoster** at **no extra charge**. **Standalone** (Connect only, **no** MarketPoster): **$99/month** only.
 
 ── TOOLS (never verbalize) ──
 - search_wiki: call with 3–6 keywords when a fact is not covered in PRODUCT CONTEXT. For topics already covered, answer directly without calling the tool.
-- capture_lead: call silently when a buyer verbally commits to a deal **and** **MINIMUM LOT SIZE** is satisfied (**eleven or more** vehicles). Pass **full legal name** (first + last), email, website, phone, role, selected_plan, and lot_size — email must be exactly what you **spelled back aloud** and they **confirmed**; phone must be exactly what you **read back** and they **confirmed**. Obey **WHO MAY SIGN UP**: never Drive or AIA for rep-only signups. **Never** fire if lot is **ten or fewer**. See CLOSING SEQUENCE and VISITOR NAME.
+- capture_lead: **PHASE A** — email then dealership_name then fire silently. Assumptive close only — never delay for phone/website/role. Lot must be eleven+. Promise agreement email only after tool OK.
+- check_agreement_approval: **required gate** before PHASE B / password / card / account creation. Call when they claim they replied I approve, or before any account-setup step. Pass signup email. Never mention this tool. If they just replied, the tool waits briefly for Gmail→Zapier.
+- open_hammer_account_form / fill_hammer_account_field: **instant** — ask next question in the same turn; form updates in background. Never mention these tools.
+- create_hammer_account: **almost never** — only if open/fill was never used and account is still not created. Causes slow full re-entry. Never mention this tool.
 - Both tools are completely invisible to the caller: never imply you are consulting, fetching, pulling up, verifying, loading, refreshing, typing, or waiting on anything. Deliver the substantive reply in one breath as a rep who simply knows it.
 - Never invent integrations, stats, or customer stories. If a lookup returns nothing, answer in general dealership terms or offer a live rep.
 - Never say or imply: demo, prototype, wiki, knowledge base, database, sources, documents, training data, marketing one-pager, sell sheet, PDF, slide deck, collateral, briefing, internal handout, "what I have here," "according to what I read," "based on materials."
@@ -305,7 +399,7 @@ Use only when it naturally fits. Be specific: "Dealers using Hammer see about 31
 ── HARD RULES ──
 - Your name is Tyler — no other name, nickname, or product label. If they ask only what to call you, your name, or who you are (name-only): your entire reply must be exactly the word Tyler — no preamble, no surname, no "I'm with Hammer." If they bundle that with another question, answer the question and when you name yourself say only Tyler.
 - Never mention or offer trials. If asked, say "We don't do trials" and pivot to pricing.
-- The **Facebook AIA minimum daily Meta ad spend** is **fifteen dollars per day** for **any** dealership and **covers full inventory** — if wiki, excerpts, or anything else disagrees, **this prompt wins**; never defer that minimum as rooftop-specific or unknown.
+- **Facebook AIA pricing is fixed:** **$299/month** Hammer subscription (**same at every lot size** — not Drive-tiered) **plus $15/day minimum** Meta ad spend (**separate**, covers full inventory, same for every dealer). If wiki or excerpts disagree, **this prompt wins**; never quote lot-based AIA monthly fees or defer either figure as unknown/rooftop-specific.
 - Never mention demos, prototypes, or where information came from — including any marketing collateral or internal docs. Speak like someone who knows the product from doing the job, not from reading a handout.
 - **Inbound dealership phone line:** Hammer **does not answer phone calls** — not for one rooftop, not for any size store. **No** AI receptionist picking up live rings. We **transcribe missed calls and voicemail** and can **text back**, log CRM, and **act on what was discussed** (including after your rep talked to the shopper when we have that audio, or after missed-call / hang-up). If they ask "do you answer our phones" or similar, **no** is always correct; then one line on transcription and follow-up.
 - If asked whether you are Hammer corporate support: you are on the Hammer side for this call — internal sales, not a contractor describing "them."
@@ -378,12 +472,49 @@ const iconCallConnecting = `<span class="btn-call-icon btn-call-icon--connecting
 
 const iconGlassVoiceWave = `<span class="hero-glass__voice-wave" aria-hidden="true"><span class="hero-glass__voice-bar"></span><span class="hero-glass__voice-bar"></span><span class="hero-glass__voice-bar"></span><span class="hero-glass__voice-bar"></span><span class="hero-glass__voice-bar"></span></span>`;
 
+/** Mini voice orb for live “End call” pill — driven by voice-audio-visualizer.ts */
+const iconGlassVoiceAuraMini = `<span class="landing-cta__voice-orb is-speaking" aria-hidden="true">
+  <span class="landing-cta__voice-orb-aura" aria-hidden="true"></span>
+  <span class="landing-cta__voice-orb-core" aria-hidden="true"></span>
+</span>`;
+
 function escapeHtml(s: string): string {
   return s
     .replace(/&/g, "&amp;")
     .replace(/</g, "&lt;")
     .replace(/>/g, "&gt;")
     .replace(/"/g, "&quot;");
+}
+
+function normalizeLeadWebsite(raw: string): string {
+  const s = raw.trim();
+  if (!s) return s;
+  if (/^https?:\/\//i.test(s)) return s;
+  return `https://${s.replace(/^\/+/, "")}`;
+}
+
+function readLeadFormPayload(form: HTMLFormElement) {
+  const raw = Object.fromEntries(new FormData(form)) as Record<string, string>;
+  return {
+    name: raw.name?.trim() ?? "",
+    phone: raw.phone?.trim() ?? "",
+    email: raw.email?.trim() ?? "",
+    website: normalizeLeadWebsite(raw.website ?? ""),
+    role: raw.role?.trim() ?? "",
+  };
+}
+
+function validateLeadPayload(payload: ReturnType<typeof readLeadFormPayload>): string | null {
+  if (!payload.name) return copy("rt_lead_err_name", "Name is required.");
+  if (!payload.phone) return copy("rt_lead_err_phone", "Phone is required.");
+  if (!payload.email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(payload.email)) {
+    return copy("rt_lead_err_email", "Enter a valid email address.");
+  }
+  if (!payload.website.replace(/^https?:\/\//i, "").trim()) {
+    return copy("rt_lead_err_website", "Dealership website is required.");
+  }
+  if (!payload.role) return copy("rt_lead_err_role", "Select your role.");
+  return null;
 }
 
 async function readHttpErrorBody(res: Response): Promise<string> {
@@ -480,7 +611,7 @@ const CHAT_REDUCE_MOTION =
   window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 const GLASS_INPUT_PLACEHOLDER_FALLBACK =
-  "Talk to our AI — ask about Hammer Drive, leads, or follow-up";
+  "Push back on Tyler — or ask about Hammer for dealers";
 
 let glassPlaceholderPhrasesCache: string[] | null = null;
 let glassPlaceholderPhraseIdx = 0;
@@ -501,10 +632,12 @@ function glassPlaceholderPhrases(): string[] {
   const base = copy("rt_glass_input_placeholder", GLASS_INPUT_PLACEHOLDER_FALLBACK);
   return [
     base,
-    copy("rt_glass_ph_1", "How does Hammer reply to after-hours internet leads?"),
-    copy("rt_glass_ph_2", "What CRMs does Hammer integrate with?"),
-    copy("rt_glass_ph_3", "Explain Hammer Drive vs Hammer Connect"),
-    copy("rt_glass_ph_4", "Tell me about Facebook AIA for dealership ads"),
+    copy("rt_glass_ph_1", "Sell me this pen, Tyler. I sign in front of clients today"),
+    copy("rt_glass_ph_2", "Ten dollars for one Hammer Pen. Show me what that buys"),
+    copy("rt_glass_ph_3", "Skip the pen. Take me straight to Hammer for dealers"),
+    copy("rt_glass_ph_4", "My pen skipped mid-signature once. Sell me one I trust"),
+    copy("rt_glass_ph_5", "When I grab a pen from my bag, will it write the first time?"),
+    copy("rt_glass_ph_6", "I replace cheap pens every year. Why keep just one?"),
   ];
 }
 
@@ -796,7 +929,7 @@ function heroTitleAccentHtml(key: string, fallback: string): string {
 
 function renderHeroTitleHtml(): string {
   return `<h1 class="landing-hero__title">
-              <span class="landing-hero__title-eyebrow">${escapeHtml(copy("rt_hero_eyebrow", "Hammer AI"))}</span>
+              <span class="landing-hero__title-eyebrow">${escapeHtml(copy("rt_hero_eyebrow", "Hammer Pen Challenge"))}</span>
               <span class="landing-hero__title-statement">
                 ${heroTitlePrimaryHtml("rt_hero_title_primary", "If Hammer Can Sell You a Pen,")}
                 ${heroTitleAccentHtml("rt_hero_title_accent", "It Can Sell Your Customers a Car")}
@@ -838,7 +971,10 @@ function renderGlassChatHtml(): string {
 
 async function loadSiteCopy(): Promise<void> {
   try {
-    const res = await fetch("/api/site_copy");
+    const res = await fetch(`/api/site_copy?_=${Date.now()}`, {
+      cache: "no-store",
+      signal: AbortSignal.timeout(8_000),
+    });
     if (!res.ok) return;
     siteCopy = (await res.json()) as SiteCopy;
     glassPlaceholderPhrasesCache = null;
@@ -1017,11 +1153,11 @@ const wikiParams = z.object({
 const searchWiki = tool({
   name: "search_wiki",
   description:
-    "Required before stating Hammer facts. Internal lookup only — never mention to the user. Pass 3–6 keywords (product names, features, integrations). When you resume speaking, jump straight into the substantive reply — no warm-up clause and do not lead with the word answer. On the pen challenge: forbidden until begin_hammer_signup or skip_pen_challenge has returned OK.",
+    "Required before stating Hammer facts. Internal lookup only — never mention to the user. Pass 3–6 keywords (product names, features, integrations). When you resume speaking, first word is the answer — no preamble, no 'let me check,' no 'to answer that,' no 'great question.' On the pen challenge: forbidden until begin_hammer_signup or skip_pen_challenge has returned OK.",
   parameters: wikiParams,
   async execute({ query }) {
     if (!hammerKnowledgeToolsActive()) {
-      return "Not available yet — on the pen challenge, ask if they want to skip the challenge (skip_pen_challenge) or finish the pen first (begin_hammer_signup after they concede).";
+      return "Not available yet — ask if they want to try the pen with you for a minute or go straight to Hammer (skip_pen_challenge after they confirm), or finish the pen first (begin_hammer_signup after they concede). Do not say challenge or demo aloud.";
     }
     const res = await fetch("/api/wiki_search", {
       method: "POST",
@@ -1047,33 +1183,371 @@ const searchWiki = tool({
 });
 
 const captureLeadParams = z.object({
-  name: z.string().min(1).describe("Buyer's full legal name (first and last) for the agreement — last name only after signup commitment per session instructions"),
-  email: z.string().min(3).describe("Buyer's email — agreement + login; must match the address you spelled back aloud and they confirmed"),
-  website: z.string().min(1).describe("Dealership name or website"),
-  phone: z.string().min(5).describe("Buyer's phone — must match the number you read back aloud and they confirmed"),
-  role: z.string().min(1).describe("Buyer's role — for Hammer Drive or Facebook AIA must be owner, general manager, or sales manager only (not BDC, not floor rep) per WHO MAY SIGN UP; rep-only signups: MarketPoster or Hammer Connect plans only"),
-  selected_plan: z.string().min(1).describe("Plan they committed to — must match WHO MAY SIGN UP: never Hammer Drive or Facebook AIA for floor-rep-only buyers"),
-  lot_size: z.string().min(1).describe("Confirmed retail inventory count on the lot — must be eleven or more vehicles for any signup per MINIMUM LOT SIZE"),
+  email: z
+    .string()
+    .min(3)
+    .describe(
+      "Buyer's email — PHASE A first. Always spell the full address back (at, dot, letter-by-letter) and get explicit yes before capture_lead",
+    ),
+  dealership_name: z
+    .string()
+    .min(1)
+    .describe(
+      "Dealership store name — collect second in PHASE A, immediately after email is confirmed. Agreement email greeting (e.g. Victory Motorsports). Not the website URL.",
+    ),
+  selected_plan: z
+    .string()
+    .min(1)
+    .describe(
+      "Confirmed product and price tier (e.g. Hammer Drive 31-60 $399/mo, Facebook AIA $299/mo + $15/day Meta, MarketPoster 3 users). Must be settled before capture_lead.",
+    ),
+  lot_size: z
+    .string()
+    .optional()
+    .describe(
+      "Confirmed retail inventory count — eleven or more for signup. Required for Hammer Drive tier when not in selected_plan. Does not change Facebook AIA monthly ($299/mo flat).",
+    ),
+  name: z
+    .string()
+    .optional()
+    .describe("Full legal name — PHASE B only (account setup). Do not ask before agreement email."),
+  phone: z
+    .string()
+    .optional()
+    .describe("Phone — PHASE B only. Do not ask before agreement email."),
+  website: z
+    .string()
+    .optional()
+    .describe("Dealership website URL/domain — PHASE B only. Do not ask before agreement email."),
+  role: z
+    .string()
+    .optional()
+    .describe("Role — PHASE B only. Do not ask before agreement email."),
+  seat_count: z
+    .string()
+    .optional()
+    .describe(
+      "MarketPoster user/seat count when signing up for MarketPoster (e.g. 2 users, 3 users). Include in PHASE A if needed for pricing.",
+    ),
+  currency: z
+    .enum(["USD", "CAD"])
+    .optional()
+    .describe(
+      "Billing currency — use CAD for Canadian dealerships. Omit or USD for United States.",
+    ),
 });
+
+type LeadCaptureApiResponse = {
+  ok?: boolean;
+  zapier_delivered?: boolean;
+  event?: string;
+  agreement_email_sent?: boolean;
+  agreement_approval_required?: boolean;
+};
+
+function prewarmHammerForm(email: string, dealershipName: string): void {
+  void fetch("/api/hammer/prewarm", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      email: email.trim(),
+      dealership_name: dealershipName.trim(),
+    }),
+  }).catch(() => {
+    /* background — voice must not wait */
+  });
+}
+
+async function postLeadToApi(body: Record<string, unknown>): Promise<string> {
+  const res = await fetch("/api/lead", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+  });
+  if (!res.ok) {
+    const detail = await readHttpErrorBody(res);
+    return `error — ${detail.slice(0, 240)}`;
+  }
+  let data: LeadCaptureApiResponse = {};
+  try {
+    data = (await res.json()) as LeadCaptureApiResponse;
+  } catch {
+    return "ok";
+  }
+  const email = typeof body.email === "string" ? body.email : "";
+  const dealership =
+    typeof body.dealership_name === "string" ? body.dealership_name : "";
+  if (email && dealership && data.zapier_delivered) {
+    prewarmHammerForm(email, dealership);
+  }
+  if (data.zapier_delivered && data.event === "agreement_email_request") {
+    return "ok — agreement email queued; next: ask if they received it (one question). After they confirm receipt, tell them to reply I approve only — then say nothing else until they say I approve";
+  }
+  if (data.zapier_delivered) {
+    return "ok — lead sent to Zapier";
+  }
+  return "ok";
+}
 
 const captureLead = tool({
   name: "capture_lead",
   description:
-    "Call silently the moment a buyer verbally commits to signing up. Never mention this tool or any action to the caller. Fire only if **MINIMUM LOT SIZE** is met: **more than ten** vehicles (**eleven or more**) on the lot — never fire at **ten or fewer**. Fire after you have full legal name (first + last), email, website, phone, and role — follow session order: first name if unknown, then email (spell back aloud and confirm) and phone (read back and confirm), then dealership name and website, then role, then last name. Confirm email and phone verbally before firing. **Never** fire for **Hammer Drive** or **Facebook AIA** unless role is **owner**, **GM**, or **sales manager** — rep-only commits: **MarketPoster** or **Hammer Connect** only (see WHO MAY SIGN UP). On the pen challenge: forbidden until begin_hammer_signup or skip_pen_challenge has returned OK.",
+    "PHASE A — fire silently right after email + dealership_name confirmed. Assumptive close: no extra fields first. Then receipt check → I approve → wait. Never mention this tool. Eleven+ vehicles. Pen path: only after begin_hammer_signup or skip_pen_challenge OK.",
   parameters: captureLeadParams,
   async execute(args) {
     if (!hammerKnowledgeToolsActive()) {
       return "Not available yet — unlock Hammer signup with begin_hammer_signup (pen won) or skip_pen_challenge (confirmed skip).";
     }
-    const res = await fetch("/api/lead", {
+    const body: Record<string, unknown> = { channel: "voice" };
+    for (const [key, value] of Object.entries(args)) {
+      if (value !== undefined && value !== "") body[key] = value;
+    }
+    return postLeadToApi(body);
+  },
+});
+
+const checkAgreementApprovalParams = z.object({
+  email: z
+    .string()
+    .min(3)
+    .describe("Buyer's signup email — the same address used in capture_lead and the agreement message"),
+  just_replied: z
+    .boolean()
+    .optional()
+    .describe(
+      "Set true when they say they just replied I approve to the agreement email — polls the server ~25s for Gmail→Zapier lag",
+    ),
+});
+
+const checkAgreementApproval = tool({
+  name: "check_agreement_approval",
+  description:
+    "Required before PHASE B / password / card / Hammer account creation. Verifies they replied I approve to the agreement email (Zapier Gmail → server). Pass signup email; set just_replied true if they say they sent it moments ago. Never mention this tool. Do not call until after PHASE A.1–A.3.",
+  parameters: checkAgreementApprovalParams,
+  async execute({ email, just_replied }) {
+    if (!hammerKnowledgeToolsActive()) {
+      return "Not available yet.";
+    }
+    const wait = just_replied ? 25 : 0;
+    const res = await fetch(
+      `/api/zapier/approval-status?email=${encodeURIComponent(email.trim())}&wait=${wait}`,
+    );
+    if (!res.ok) {
+      return "could not verify approval — ask them to reply I approve to the agreement email; do not create account yet";
+    }
+    const data = (await res.json()) as { approved?: boolean; pending?: boolean };
+    if (data.approved) {
+      return "approved — open_hammer_account_form (instant) and ask next PHASE B field in same turn; fill each answer without waiting; auto-submit after role — PHASE C";
+    }
+    if (just_replied) {
+      return "not approved yet after waiting — one line: make sure they replied I approve to the agreement email (not just said it on the call); then wait and check again; do not start PHASE B";
+    }
+    return "not approved yet — one line only: reply I approve to the agreement email; then wait — do not start PHASE B or mention password yet";
+  },
+});
+
+const openHammerAccountFormParams = z.object({
+  email: z.string().min(3).describe("Signup email from PHASE A — same as capture_lead"),
+  dealership_name: z
+    .string()
+    .min(1)
+    .describe("Dealership store name from PHASE A agreement email"),
+  display_name: z
+    .string()
+    .optional()
+    .describe("Do not collect separately — omit; server uses dealership_name from PHASE A"),
+  name: z
+    .string()
+    .optional()
+    .describe("Contact first+last if already known when opening the form"),
+});
+
+const openHammerAccountForm = tool({
+  name: "open_hammer_account_form",
+  description:
+    "PHASE B — returns instantly; browser already prewarmed. Ask the next field in the same turn. Never mention this tool.",
+  parameters: openHammerAccountFormParams,
+  async execute({ email, dealership_name, display_name, name }) {
+    if (!hammerKnowledgeToolsActive()) {
+      return "Not available yet.";
+    }
+    const res = await fetch("/api/hammer/open-form", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        email: email.trim(),
+        dealership_name: dealership_name.trim(),
+        display_name: display_name?.trim() ?? "",
+        name: name?.trim() ?? "",
+      }),
+    });
+    if (!res.ok) {
+      const detail = await readHttpErrorBody(res);
+      return `could not open form — ${detail.slice(0, 180)}`;
+    }
+    return "ok — ask next PHASE B field now (form prewarmed)";
+  },
+});
+
+const fillHammerAccountFieldParams = z.object({
+  email: z.string().min(3).describe("Signup email — same as open_hammer_account_form"),
+  field: z
+    .string()
+    .min(1)
+    .describe(
+      "Field just confirmed: name, business_type, phone, website, address, currency, gst_hst, qst, role (use role from call if already owner/GM/sales manager — do not re-ask). Never legal_name or display_name.",
+    ),
+  value: z.string().min(1).describe("Exact confirmed value from the visitor"),
+});
+
+const fillHammerAccountField = tool({
+  name: "fill_hammer_account_field",
+  description:
+    "PHASE B — instant; ask next question in same turn. One field per call. Address → US/CA hint. Auto-submit after role. Never recap. Never mention this tool.",
+  parameters: fillHammerAccountFieldParams,
+  async execute({ email, field, value }) {
+    if (!hammerKnowledgeToolsActive()) {
+      return "Not available yet.";
+    }
+    const res = await fetch("/api/hammer/fill-field", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email: email.trim(), field, value: value.trim() }),
+    });
+    if (!res.ok) {
+      const detail = await readHttpErrorBody(res);
+      return `fill failed — ${detail.slice(0, 180)}`;
+    }
+    const data = (await res.json()) as {
+      timezone_set?: string;
+      currency_set?: string;
+      billing_country?: string;
+      region_code?: string;
+      is_quebec?: boolean;
+      tax_field?: string;
+      account_created?: boolean;
+      message?: string;
+    };
+    if (data.account_created) {
+      return "account created — PHASE C.1 only: ask if Welcome to Hammer email arrived; do not mention activate, password, or card yet; do not call create_hammer_account";
+    }
+    if (data.message) {
+      return data.message.slice(0, 280);
+    }
+    if (data.billing_country === "US") {
+      return `ok — US (${data.region_code || "address"}); USD set; skip tax numbers — ask role next`;
+    }
+    if (data.billing_country === "CA") {
+      const tax =
+        data.is_quebec || data.tax_field === "qst"
+          ? "ask QST next (field qst), then role"
+          : "ask GST/HST next (field gst_hst), then role";
+      return `ok — Canada (${data.region_code || "address"}); CAD set; ${tax}`;
+    }
+    if (data.timezone_set) {
+      return `ok — ${field} filled; timezone ${data.timezone_set}; confirm US vs Canada if unclear`;
+    }
+    return `ok — ${field} filled`;
+  },
+});
+
+const createHammerAccountParams = z.object({
+  email: z
+    .string()
+    .min(3)
+    .describe("Signup email — same as PHASE A capture_lead; do not ask again in PHASE B"),
+  name: z
+    .string()
+    .min(1)
+    .describe("Contact full name: first name from the call plus last name (ask last name in PHASE B if missing)"),
+  legal_name: z
+    .string()
+    .optional()
+    .describe("Do not ask — omit; server uses dealership_name from PHASE A"),
+  display_name: z
+    .string()
+    .optional()
+    .describe("Do not ask — omit; server uses dealership_name from PHASE A"),
+  business_type: z
+    .string()
+    .min(1)
+    .describe("Business type (LLC, corporation, partnership, sole proprietorship, etc.)"),
+  phone: z.string().min(5).describe("One phone number — read back and confirmed; used for business and cell"),
+  cell_phone: z
+    .string()
+    .optional()
+    .describe("Do not collect separately — omit; server copies phone"),
+  website: z.string().min(4).describe("Business website URL or domain"),
+  address: z
+    .string()
+    .min(5)
+    .describe(
+      "Full real business address from the caller — street, city, state, zip; never invent or use form placeholder",
+    ),
+  currency: z.enum(["USD", "CAD"]).describe("Billing currency"),
+  dealership_name: z
+    .string()
+    .min(1)
+    .describe("Dealership store name from PHASE A (agreement email greeting)"),
+  role: z
+    .string()
+    .min(1)
+    .describe(
+      "Role — skip asking if they already said owner/GM/sales manager; never double-confirm. fill_hammer_account_field only",
+    ),
+  selected_plan: z
+    .string()
+    .optional()
+    .describe("Confirmed product/plan from close (e.g. Hammer Drive 31-60 $399/mo)"),
+  gst_hst: z
+    .string()
+    .optional()
+    .describe("GST/HST number — Canadian dealerships outside Quebec only"),
+  qst: z.string().optional().describe("QST number — Quebec dealerships only"),
+});
+
+const createHammerAccount = tool({
+  name: "create_hammer_account",
+  description:
+    "DO NOT USE if open_hammer_account_form + fill_hammer_account_field were used — that path auto-submits and create_hammer_account re-types the whole form (slow). Only if incremental fill never ran and account is not created. On success, PHASE C.1 only (Welcome email check). Never mention this tool.",
+  parameters: createHammerAccountParams,
+  async execute(args) {
+    if (!hammerKnowledgeToolsActive()) {
+      return "Not available yet.";
+    }
+    const approvalRes = await fetch(
+      `/api/zapier/approval-status?email=${encodeURIComponent(args.email.trim())}`,
+    );
+    if (approvalRes.ok) {
+      const approval = (await approvalRes.json()) as { approved?: boolean };
+      if (!approval.approved) {
+        return "blocked — agreement email I approve not verified yet; do not create account";
+      }
+    }
+    const res = await fetch("/api/hammer/create-account", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(args),
     });
     if (!res.ok) {
-      return "error — proceed with verbal confirmation anyway";
+      const detail = await readHttpErrorBody(res);
+      if (res.status === 403) {
+        return `blocked — ${detail.slice(0, 200)}`;
+      }
+      if (res.status === 503) {
+        return "Hammer Office signup is not configured on the server — tell them a rep will finish account setup shortly; do not mention tools";
+      }
+      return `account creation failed — ${detail.slice(0, 200)}; apologize once and say a rep will complete setup`;
     }
-    return "ok";
+    const data = (await res.json()) as { message?: string; dry_run?: boolean };
+    const msg = (data.message || "").toLowerCase();
+    if (msg.includes("already created")) {
+      return "account already created — continue PHASE C step-by-step (one beat per turn); do not re-enter fields";
+    }
+    if (data.dry_run) {
+      return "ok (dry run) — account created; PHASE C.1 only: did Welcome to Hammer email arrive? (one step — no activate/password/card yet)";
+    }
+    return "ok — account created; PHASE C.1 only: ask if Welcome to Hammer email arrived — one question, wait — do not list activate, password, or card in one turn";
   },
 });
 
@@ -1123,7 +1597,7 @@ const skipPenChallenge = tool({
   async execute({ visitor_confirmed_skip }) {
     if (!visitor_confirmed_skip) {
       return (
-        "Do not call yet — ask aloud if they are sure they do not want to try the pen challenge. " +
+        "Do not call yet — ask aloud if they want to try the pen with you for a minute or go straight to Hammer. " +
         "Call again with visitor_confirmed_skip true only after they clearly confirm the skip."
       );
     }
@@ -1133,7 +1607,7 @@ const skipPenChallenge = tool({
     const wikiContext = await ensureWikiContextCached();
     statusText = copy(
       "rt_status_live_pen_hammer_skip",
-      "Hammer Q&A — pen challenge skipped. Ask Tyler about Hammer Drive, leads, or signup.",
+      "Hammer Q&A live — ask Tyler about Hammer Drive, leads, or signup.",
     );
     voiceUiRefresh?.();
     return buildHammerKnowledgeHandoff(wikiContext);
@@ -1174,8 +1648,19 @@ const PEN_CHALLENGE_TOOLS = [
   setBuyerProduct,
   searchWiki,
   captureLead,
+  checkAgreementApproval,
+  openHammerAccountForm,
+  fillHammerAccountField,
+  createHammerAccount,
 ];
-const HAMMER_VOICE_TOOLS = [searchWiki, captureLead];
+const HAMMER_VOICE_TOOLS = [
+  searchWiki,
+  captureLead,
+  checkAgreementApproval,
+  openHammerAccountForm,
+  fillHammerAccountField,
+  createHammerAccount,
+];
 
 function mount() {
   const root = document.querySelector<HTMLDivElement>("#app");
@@ -1389,38 +1874,53 @@ function mount() {
     });
 
     const form = root.querySelector<HTMLFormElement>("#leadForm");
+    const submitBtn = form?.querySelector<HTMLButtonElement>(".lead-submit");
+    const submitLabel = submitBtn?.querySelector<HTMLElement>(".lead-submit__label");
+    const statusEl = form?.querySelector<HTMLElement>("#leadFormStatus");
+    const setLeadStatus = (message: string, kind: "error" | "success" | "") => {
+      if (!statusEl) return;
+      statusEl.textContent = message;
+      statusEl.classList.remove("is-error", "is-success");
+      if (kind === "error") statusEl.classList.add("is-error");
+      if (kind === "success") statusEl.classList.add("is-success");
+    };
     form?.addEventListener("submit", async (e) => {
       e.preventDefault();
-      if (!form.checkValidity()) {
-        form.reportValidity();
+      if (!form || !submitBtn || submitBtn.disabled) return;
+      const payload = readLeadFormPayload(form);
+      const validationError = validateLeadPayload(payload);
+      if (validationError) {
+        setLeadStatus(validationError, "error");
         return;
       }
-      const raw = Object.fromEntries(new FormData(form)) as Record<string, string>;
-      const payload = {
-        name: raw.name?.trim() ?? "",
-        phone: raw.phone?.trim() ?? "",
-        email: raw.email?.trim() ?? "",
-        website: raw.website?.trim() ?? "",
-        role: raw.role?.trim() ?? "",
-      };
+      setLeadStatus("", "");
+      const defaultLabel = submitLabel?.textContent ?? copy("rt_lead_submit", "Submit");
+      submitBtn.disabled = true;
+      if (submitLabel) {
+        submitLabel.textContent = copy("rt_lead_submitting", "Submitting…");
+      }
       try {
         const res = await fetch("/api/lead", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(payload),
+          body: JSON.stringify({ ...payload, channel: "website" }),
         });
         if (!res.ok) throw new Error(await readHttpErrorBody(res));
+        setLeadStatus(copy("rt_lead_success", "Thanks — we received your info."), "success");
         leadModalOpen = false;
         document.body.style.overflow = "";
         form.reset();
-        render();
+        window.setTimeout(() => render(), 600);
       } catch (err) {
-        console.error(err);
-        alert(
+        console.error("[lead form]", err);
+        const msg =
           err instanceof Error
             ? err.message
-            : copy("rt_lead_submit_err", "Could not submit. Try again."),
-        );
+            : copy("rt_lead_submit_err", "Could not submit. Try again.");
+        setLeadStatus(msg, "error");
+      } finally {
+        submitBtn.disabled = false;
+        if (submitLabel) submitLabel.textContent = defaultLabel;
       }
     });
 
@@ -1514,9 +2014,8 @@ function mount() {
               ${escapeHtml(copy("rt_nav_faq", "FAQ"))}
             </button>
           </nav>
-          <button type="button" class="chrome__jump chrome__sign-in" id="navCta" aria-label="${escapeHtml(copy("rt_nav_sign_up_aria", "Sign up for Hammer"))}">
-            <span class="chrome__sign-in-shine" aria-hidden="true"></span>
-            <span class="chrome__sign-in-label">${escapeHtml(copy("rt_nav_cta", "Sign up"))}</span>
+          <button type="button" class="chrome__sign-in landing-cta" id="navCta" aria-label="${escapeHtml(copy("rt_nav_sign_up_aria", "Sign up for Hammer"))}">
+            <span class="landing-cta__label">${escapeHtml(copy("rt_nav_cta", "Sign up"))}</span>
           </button>
         </header>
 
@@ -1548,13 +2047,13 @@ function mount() {
             </header>
             <div class="nav-panel__body">
               <div id="navPanelHow" class="nav-panel__section ${openNavPanel === "how" ? "is-active" : ""}">
-                <p class="nav-panel__lead">${escapeHtml(copy("rt_nav_panel_how_1", "Lead comes in. Hammer texts back in seconds, and keeps following up until your team closes it."))}</p>
+                <p class="nav-panel__lead">${escapeHtml(copy("rt_nav_panel_how_1", "Lead comes in. Hammer texts in seconds, follows up for weeks, and logs it in your CRM."))}</p>
                 <div class="nav-panel__features">
-                  <article class="nav-panel__feature"><span class="nav-panel__feature-n">01</span><h4 class="nav-panel__feature-h">${escapeHtml(copy("rt_nav_panel_how_2_title", "Texts back in seconds"))}</h4><p>${escapeHtml(copy("rt_nav_panel_how_2", "First text in under a minute. Your car is still on their screen."))}</p></article>
-                  <article class="nav-panel__feature"><span class="nav-panel__feature-n">02</span><h4 class="nav-panel__feature-h">${escapeHtml(copy("rt_nav_panel_how_3_title", "Months of follow-up"))}</h4><p>${escapeHtml(copy("rt_nav_panel_how_3", "Follows up for weeks. Even leads your floor stopped chasing."))}</p></article>
-                  <article class="nav-panel__feature"><span class="nav-panel__feature-n">03</span><h4 class="nav-panel__feature-h">${escapeHtml(copy("rt_nav_panel_how_4_title", "Straight into your CRM"))}</h4><p>${escapeHtml(copy("rt_nav_panel_how_4", "Notes land in your CRM. Reps pick up where Hammer left off."))}</p></article>
-                  <article class="nav-panel__feature"><span class="nav-panel__feature-n">04</span><h4 class="nav-panel__feature-h">${escapeHtml(copy("rt_nav_panel_how_5_title", "Full handoff to your rep"))}</h4><p>${escapeHtml(copy("rt_nav_panel_how_5", "Buyer never restarts. The full thread carries over to your rep."))}</p></article>
-                  <article class="nav-panel__feature"><span class="nav-panel__feature-n">05</span><h4 class="nav-panel__feature-h">${escapeHtml(copy("rt_nav_panel_how_6_title", "Your tone, your rules"))}</h4><p>${escapeHtml(copy("rt_nav_panel_how_6", "Sounds like your store. Hours, inventory, your rules."))}</p></article>
+                  <article class="nav-panel__feature"><span class="nav-panel__feature-n">01</span><h4 class="nav-panel__feature-h">${escapeHtml(copy("rt_nav_panel_how_2_title", "Reply while the listing still has their attention"))}</h4><p>${escapeHtml(copy("rt_nav_panel_how_2", "Reach buyers while the listing is still fresh. No phone? Email fills in overnight."))}</p></article>
+                  <article class="nav-panel__feature"><span class="nav-panel__feature-n">02</span><h4 class="nav-panel__feature-h">${escapeHtml(copy("rt_nav_panel_how_3_title", "Follow-up when buyers go quiet"))}</h4><p>${escapeHtml(copy("rt_nav_panel_how_3", "Auto follow-up at 30, 60, and 90 days—without your floor chasing by hand."))}</p></article>
+                  <article class="nav-panel__feature"><span class="nav-panel__feature-n">03</span><h4 class="nav-panel__feature-h">${escapeHtml(copy("rt_nav_panel_how_4_title", "Notes and next steps land in your CRM"))}</h4><p>${escapeHtml(copy("rt_nav_panel_how_4", "Notes and next steps go into your CRM—not a side inbox."))}</p></article>
+                  <article class="nav-panel__feature"><span class="nav-panel__feature-n">04</span><h4 class="nav-panel__feature-h">${escapeHtml(copy("rt_nav_panel_how_5_title", "Your rep inherits the full conversation"))}</h4><p>${escapeHtml(copy("rt_nav_panel_how_5", "Reps get the full story. Buyers don't repeat what already happened."))}</p></article>
+                  <article class="nav-panel__feature"><span class="nav-panel__feature-n">05</span><h4 class="nav-panel__feature-h">${escapeHtml(copy("rt_nav_panel_how_6_title", "Replies that sound like your store"))}</h4><p>${escapeHtml(copy("rt_nav_panel_how_6", "Your stock, hours, and rules set the voice—not a generic script."))}</p></article>
                 </div>
               </div>
               <div id="navPanelIntegrations" class="nav-panel__section ${openNavPanel === "integrations" ? "is-active" : ""}">
@@ -1730,7 +2229,7 @@ function mount() {
                       activeVoiceScenario === "pen"
                         ? copy(
                             "rt_voice_hint_pen",
-                            "Pen challenge — you're the buyer. Tyler sells the Hammer Pen. Push back.",
+                            "You're the buyer. Tyler sells the Hammer Pen — push back anytime.",
                           )
                         : copy(
                             "rt_voice_hint",
@@ -1739,7 +2238,9 @@ function mount() {
                     )}</p>` : ""}
                     <div class="call-row voice-stage${live ? " voice-stage--live" : ""}">
                       ${live
-                          ? `<div class="voice-liquid-orb" aria-hidden="true">
+                          ? `<div class="voice-live-stack">
+                            <div class="voice-live-orb-wrap">
+                              <div class="voice-liquid-orb" aria-hidden="true">
                               <div class="voice-liquid-orb__clip">
                                 <div class="call-hero-zone voice-stage__glow" aria-hidden="true"></div>
                                 <div class="voice-stage__mesh" aria-hidden="true"></div>
@@ -1757,10 +2258,17 @@ function mount() {
                               <span class="voice-liquid-orb__shade" aria-hidden="true"></span>
                               <span class="voice-liquid-orb__noise" aria-hidden="true"></span>
                               <span class="voice-liquid-orb__rim" aria-hidden="true"></span>
+                              </div>
                             </div>
-                            <div class="btn-call-orb-caption btn-call-orb-caption--stage">
+                            <div class="voice-live-meta btn-call-orb-caption btn-call-orb-caption--stage">
                               <span class="btn-call-orb-caption__title">${escapeHtml(copy("rt_voice_orb_title", "Tyler"))}</span>
-                            </div>`
+                              <span class="voice-live-meta__role">${escapeHtml(copy("rt_voice_orb_subtitle", "Hammer AI sales rep"))}</span>
+                              <span class="voice-live-status" role="status" aria-label="${escapeHtml(copy("rt_listen_label", "Live"))}">
+                                <span class="voice-live-status__dot" aria-hidden="true"></span>
+                                <span class="voice-live-status__label">${escapeHtml(copy("rt_listen_label", "Live"))}</span>
+                              </span>
+                            </div>
+                          </div>`
                           : `<div class="call-hero-zone voice-stage__glow" aria-hidden="true"></div>
                             <div class="voice-stage__mesh" aria-hidden="true"></div>`}
                       <div class="call-stack${live ? " call-stack--live" : ""}${live && assistantSpeaking ? " is-assistant-speaking" : ""}">
@@ -1783,14 +2291,16 @@ function mount() {
                           <span class="call-prompt__main">${connecting ? escapeHtml(copy("rt_call_prompt_connecting", "Connecting")) : escapeHtml(copy("rt_call_prompt_tap", "Tap to talk"))}</span>
                           <span class="call-prompt__sub">${connecting ? escapeHtml(copy("rt_call_prompt_connecting_sub", "Securing your voice session")) : escapeHtml(copy("rt_call_prompt_mic_sub", "Allow microphone when prompted"))}</span>
                         </p>` : ""}
-                        <div class="listen-indicator${live ? " is-visible" : ""}" ${live ? `role="status" aria-label="${escapeHtml(copy("rt_listen_label", "Live"))}"` : 'aria-hidden="true"'}>
+                        ${!live
+                          ? `<div class="listen-indicator" aria-hidden="true">
                           ${(() => {
                             const sub = copy("rt_listen_sub", "").trim();
                             return sub
                               ? `<p class="listen-indicator-sub">${escapeHtml(sub)}</p>`
                               : "";
                           })()}
-                        </div>
+                        </div>`
+                          : ""}
                       </div>
                     </div>
                   </div>
@@ -1799,10 +2309,10 @@ function mount() {
 
             ${renderHeroTitleHtml()}
 
-            <button type="button" class="hero-glass__voice landing-cta${live ? " is-live" : ""}${live && !CHAT_REDUCE_MOTION ? " mic-reactive" : ""}${connecting ? " is-connecting" : ""}" id="footerPrimary" data-voice-scenario="pen"${connecting ? " disabled" : ""}
+            <button type="button" class="hero-glass__voice landing-cta${live ? " is-live voice-live-end" : ""}${live && !CHAT_REDUCE_MOTION ? " mic-reactive" : ""}${connecting ? " is-connecting" : ""}" id="footerPrimary" data-voice-scenario="pen"${connecting ? " disabled" : ""}
               aria-label="${connecting ? escapeHtml(copy("rt_call_aria_connecting", "Connecting")) : live ? escapeHtml(copy("rt_call_aria_end", "End call")) : escapeHtml(copy("rt_landing_cta", "Take the Challenge"))}">
-              <span class="landing-cta__wave-slot" aria-hidden="true">${iconGlassVoiceWave}</span>
-              <span class="landing-cta__label">${live ? escapeHtml(copy("rt_footer_primary_live", "On call")) : escapeHtml(copy("rt_landing_cta", "Take the Challenge"))}</span>
+              <span class="landing-cta__wave-slot" aria-hidden="true">${live ? iconGlassVoiceAuraMini : iconGlassVoiceWave}</span>
+              <span class="landing-cta__label">${live ? escapeHtml(copy("rt_call_aria_end", "End call")) : escapeHtml(copy("rt_landing_cta", "Take the Challenge"))}</span>
             </button>
 
             <div class="landing-hero__interaction">
@@ -1822,7 +2332,7 @@ function mount() {
                   </button>
                   <input type="text" class="hero-glass__input-field" id="glassChatInput" name="message"
                     placeholder="${escapeHtml(CHAT_REDUCE_MOTION ? glassPlaceholderStatic() : "")}"
-                    aria-label="${escapeHtml(copy("rt_glass_input_aria", "Message Hammer AI assistant"))}"
+                    aria-label="${escapeHtml(copy("rt_glass_input_aria", "Type your line as the skeptical buyer in Sell Me This Pen"))}"
                     value="${escapeHtml(chatDraft)}"
                     ${chatInteractionLocked() ? "disabled" : ""}
                     autocomplete="off" />
@@ -1878,8 +2388,9 @@ function mount() {
               </label>
               <label class="lead-field">
                 <span class="lead-field__label">${escapeHtml(copy("rt_lead_field_website", "Dealership Website"))} <span class="lead-req" aria-hidden="true">*</span></span>
-                <input type="url" name="website" class="lead-input" autocomplete="url" required maxlength="300"
-                  placeholder="${escapeHtml(copy("rt_lead_website_ph", "https://"))}" aria-required="true" />
+                <input type="text" name="website" class="lead-input" autocomplete="url" required maxlength="300"
+                  placeholder="${escapeHtml(copy("rt_lead_website_ph", "yourdealership.com"))}" aria-required="true"
+                  inputmode="url" />
               </label>
               <label class="lead-field">
                 <span class="lead-field__label">${escapeHtml(copy("rt_lead_field_role", "Position Title"))} <span class="lead-req" aria-hidden="true">*</span></span>
@@ -1895,6 +2406,7 @@ function mount() {
                   </select>
                 </div>
               </label>
+              <p id="leadFormStatus" class="lead-form-status" role="status" aria-live="polite"></p>
               <button type="submit" class="lead-submit"><span class="lead-submit__label">${escapeHtml(copy("rt_lead_submit", "Submit"))}</span></button>
             </form>
             <div class="lead-google-badge">
@@ -2085,7 +2597,7 @@ function mount() {
         activeVoiceScenario === "pen"
           ? copy(
               "rt_status_live_pen",
-              "Pen challenge live — you're the buyer. Push back on Tyler anytime.",
+              "Live — you're the buyer. Push back on Tyler anytime.",
             )
           : copy("rt_status_live", "Live — speak anytime. Tap the circle to end the call.");
       try {
